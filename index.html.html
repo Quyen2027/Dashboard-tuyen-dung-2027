@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BlueHire | Dashboard tuyển dụng Ocean Edu – 3 tầng</title>
+<style>
+/* =====================================================================
+   1. THEME  — chỉnh màu ở đây (aqua dịu + navy Ocean Edu)
+   ===================================================================== */
+:root{
+  --aqua:#00B5F0; --navy:#3E4095; --ink:#173047; --muted:#62778a;
+  --bg:#eef5f8; --card:#fff; --line:#d9e5ec;
+  --good:#0a8a63; --bad:#c8393f; --warn:#a96d08;
+  --shadow:0 4px 14px rgba(15,60,90,.06);
+}
+/* màu thẻ KPI: nền nhạt (bg) + viền (bd) + vạch nhấn (ac) + chữ nhãn (tx)  */
+.t-aqua {--bg2:#DDF3FB;--bd:#B9E4F3;--ac:#00A6E0;--tx:#0B6F95}
+.t-navy {--bg2:#E6E7F7;--bd:#CBCDEC;--ac:#3E4095;--tx:#3E4095}
+.t-teal {--bg2:#DAF2ED;--bd:#B5E3DA;--ac:#00998A;--tx:#006a60}
+.t-coral{--bg2:#FCE6E4;--bd:#F4C6C2;--ac:#D94A4A;--tx:#a52f35}
+.t-amber{--bg2:#FDF1D5;--bd:#F2DDA6;--ac:#D99117;--tx:#855608}
+.t-slate{--bg2:#E5EDF2;--bd:#CBD9E2;--ac:#4d6a80;--tx:#38536a}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 "Be Vietnam Pro",Inter,"Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer}
+.top{height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 22px;gap:14px;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;color:#123b58}
+.logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#00B5F0,#3E4095);display:grid;place-items:center;color:#fff;font-weight:900}
+.tag{font-size:10px;font-weight:700;background:#FFF1CF;color:#8a5a07;border:1px solid #F2DDA6;border-radius:20px;padding:3px 9px}
+.topright{margin-left:auto;display:flex;gap:12px;align-items:center;color:var(--muted)}
+.avatar{width:32px;height:32px;border-radius:50%;background:#d8f4f5;color:var(--navy);display:grid;place-items:center;font-weight:800}
+.shell{display:flex;min-height:calc(100vh - 56px)}
+.rail{width:60px;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:14px 8px;gap:8px;flex-shrink:0}
+.rail button{width:42px;height:42px;border:0;background:transparent;border-radius:12px;color:#64788a;font-size:17px}
+.rail button.active{background:linear-gradient(135deg,#00B5F0,#3E4095);color:#fff;box-shadow:0 5px 12px #3E409540}
+main{width:100%;max-width:1700px;margin:auto;padding:18px 22px 36px;min-width:0}
+.pagehead{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:12px}
+.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:1.3px;color:var(--aqua);font-weight:800}
+.pagehead h1{font-size:22px;margin:1px 0 2px;color:#15344c}
+.sub{color:var(--muted);font-size:12px}
+.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid #c9d8e0;background:#fff;color:#24445a;padding:7px 11px;border-radius:8px;font-weight:600;font-size:12px}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn:hover{filter:brightness(.97)}
+.tabs{display:flex;gap:4px;background:#dbe9f0;padding:4px;border-radius:11px;margin-bottom:12px;width:max-content;max-width:100%;overflow:auto}
+.tab{border:0;border-radius:8px;padding:8px 15px;background:transparent;color:#496174;font-weight:700;white-space:nowrap;font-size:12.5px}
+.tab.active{background:#fff;color:var(--navy);box-shadow:0 2px 8px #14384a1a}
+.tab small{display:block;font-weight:500;font-size:10px;opacity:.75}
+
+/* thanh bộ lọc */
+.scopebar{display:flex;align-items:flex-end;gap:10px 12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:12px;box-shadow:var(--shadow)}
+.scopebar label{display:flex;flex-direction:column;gap:3px;color:var(--muted);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.scopebar select,.scopebar input[type=month],.scopebar input[type=date]{border:1px solid #d1dfe7;background:#fbfdfe;padding:6px 8px;border-radius:7px;color:#234157;min-width:112px;text-transform:none;font-weight:500;font-size:12px;letter-spacing:0}
+.scopebar .chk{flex-direction:row;align-items:center;gap:6px;text-transform:none;font-size:12px;font-weight:600;color:#355468;padding-bottom:7px}
+.scopebar .grow{margin-left:auto}
+.seg{display:inline-flex;background:#e6eff4;border-radius:8px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:5px 11px;border-radius:6px;font-size:12px;font-weight:650;color:#4a6377;text-transform:none;letter-spacing:0}
+.seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 4px #14384a22}
+.hint{font-size:11px;color:var(--muted)}
+
+/* section: tiêu đề nhạt, vạch nhấn aqua */
+.section{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:12px;box-shadow:var(--shadow)}
+.sectitle{background:linear-gradient(90deg,#e1f3fa,#f6fbfd);border-bottom:1px solid #d4e7ef;border-left:4px solid var(--aqua);border-radius:12px 12px 0 0;color:#1b3f63;padding:8px 13px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sectitle h2{font-size:12px;margin:0;letter-spacing:.3px;color:var(--navy)}
+.sectitle small{color:#5d7a8f;font-size:10.5px}
+.secbody{padding:12px 13px}
+.grid{display:grid;gap:10px}
+.k5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.k4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.split{display:grid;grid-template-columns:1.35fr 1fr;gap:12px}
+.split2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.split3{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
+
+/* THẺ KPI — nhỏ gọn, nền nhạt */
+.kpi{background:var(--bg2);border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:10px;padding:8px 11px 9px;position:relative;min-width:0}
+.kpi.click{cursor:pointer;transition:.12s}
+.kpi.click:hover{box-shadow:0 4px 12px #12394a22;transform:translateY(-1px)}
+.kpi .label{font-size:10.5px;font-weight:750;letter-spacing:.3px;color:var(--tx);display:flex;align-items:center;gap:6px;text-transform:uppercase}
+.kpi .ico{width:20px;height:20px;border-radius:6px;background:#fff9;display:grid;place-items:center;color:var(--ac);flex-shrink:0}
+.kpi .ico svg{width:13px;height:13px}
+.kpi .value{font-size:23px;line-height:1.12;font-weight:800;color:#142e45;letter-spacing:-.5px;margin:4px 0 1px}
+.kpi .value small{font-size:12px;font-weight:650;color:#4a6377;letter-spacing:0;margin-left:3px}
+.kpi .value.na{font-size:13px;font-weight:650;color:var(--muted);letter-spacing:0}
+.kpi .meta{font-size:10.5px;color:#4f6578}
+.kpi .more{position:absolute;right:9px;top:8px;font-size:10px;color:var(--tx);opacity:.8}
+.kpi .row2{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:2px;flex-wrap:wrap}
+.minibar{height:5px;background:#ffffffb0;border-radius:6px;overflow:hidden;margin-top:5px}
+.minibar i{display:block;height:100%;background:var(--ac);border-radius:6px}
+.tri{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:3px}
+.tri div{background:#ffffffa8;border-radius:7px;padding:3px 6px}
+.tri b{display:block;font-size:14px;color:#142e45;line-height:1.2}
+.tri span{font-size:9.5px;color:#5a6f82}
+.dl{font-size:10.5px;font-weight:700;white-space:nowrap}
+.dl small{font-weight:500;color:#5f7384;margin-left:3px}
+.dl.good{color:var(--good)}.dl.bad{color:var(--bad)}.dl.neutral{color:var(--muted)}
+
+/* popover khi trỏ chuột (Tầng 3) */
+.hov{cursor:pointer}
+.pop{display:none;position:absolute;left:0;top:100%;padding-top:6px;z-index:40;min-width:340px}
+.pop.r{left:auto;right:0}
+.pop>div{background:#fff;border:1px solid #c5d9e4;border-radius:10px;box-shadow:0 14px 34px #12394a33;padding:10px;color:var(--ink)}
+.hov.open .pop{display:block}
+.pop h4{margin:0 0 6px;font-size:11px;color:var(--navy)}
+
+/* chart + bảng */
+.chartbox{border:1px solid #e0eaf0;border-radius:10px;padding:10px 12px;min-width:0;background:#fff}
+.charttitle{font-weight:750;color:#24465c;margin-bottom:6px;display:flex;justify-content:space-between;gap:10px;font-size:12px}
+.mini{font-size:10.5px;color:var(--muted);font-weight:500}
+.legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:10.5px;margin-top:2px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:4px}
+svg.chart{width:100%;height:auto;display:block}
+svg .grid{stroke:#e4edf2;stroke-width:1}
+svg .ax{fill:#6b8092;font-size:10.5px}
+svg .lbl{fill:#2a4458;font-size:10.5px;font-weight:650}
+.tablewrap{overflow:auto;border:1px solid #dce7ee;border-radius:9px;max-height:540px}
+.tablewrap.stkc tbody td:first-child,.tablewrap.stkc thead th:first-child{position:sticky;left:0;background:#fff;box-shadow:1px 0 0 #dce7ee}
+.tablewrap.stkc thead th:first-child{background:#e3f2f8;z-index:3}.tablewrap.stkc tbody td:first-child{z-index:1}
+.tablewrap.stkc tbody tr:nth-child(even) td:first-child{background:#f8fbfc}
+.today{display:flex;gap:14px;align-items:flex-start;background:linear-gradient(90deg,#fff7e0,#fffdf5);border:1px solid #f0dca4;border-left:4px solid #E3A21A;border-radius:10px;padding:9px 13px;margin-bottom:12px}
+.today h3{margin:0 0 3px;font-size:12px;color:#8a5a00;letter-spacing:.03em}.today ul{margin:0;padding-left:17px;font-size:12.5px;line-height:1.7;color:#2a3b4a}.today.okk{background:linear-gradient(90deg,#e4f6ef,#f8fdfb);border-color:#bfe6d6;border-left-color:#0a8a63}.today.okk h3{color:#08765d}
+.pace{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:10.5px;color:var(--muted)}
+.pager{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin-top:8px;font-size:11.5px;color:var(--muted)}
+.pager button{border:1px solid #cfe0e9;background:#fff;border-radius:7px;padding:3px 9px;cursor:pointer;color:#1d4a63}.pager button.on{background:#3E4095;color:#fff;border-color:#3E4095}
+.dq{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start;background:#fff;border:1px solid var(--line);border-left:4px solid #9fb6c6;border-radius:10px;padding:6px 12px;margin-bottom:12px;font-size:12px}
+.dq summary{cursor:pointer;color:#94620b}.dq ul{margin:6px 0 0;padding-left:18px;color:#486174}
+.skel{background:linear-gradient(90deg,#e6eef3 25%,#f3f8fb 37%,#e6eef3 63%);background-size:400% 100%;animation:sh 1.3s infinite;border-radius:10px}@keyframes sh{0%{background-position:100% 0}100%{background-position:0 0}}
+.state{text-align:center;padding:48px 20px;background:#fff;border:1px dashed #b9d3e1;border-radius:12px;color:#486174}.state h3{margin:6px 0;color:#1d4a63}.state .big{font-size:34px}
+.split>*,.split3>*,.split2>*,.section{min-width:0}
+.rk{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 10px}.rk>div{flex:1;min-width:190px;border:1px solid #d6e5ed;border-radius:10px;padding:7px 11px;background:#fff;font-size:12px}.rk b{display:block;font-size:15px;color:#142e45}
+.rk .g{border-left:4px solid #0a8a63}.rk .b{border-left:4px solid #c8393f}.rk .n{border-left:4px solid #00A6E0}
+.avgtick{position:relative}.avgtick s{position:absolute;top:-3px;bottom:-3px;width:2px;background:#3E4095}
+.stsel{font:inherit;font-size:12px;border:1px solid #cfe0e9;border-radius:8px;padding:6px 8px;background:#fff;color:#486174}
+
+table{border-collapse:collapse;width:100%;font-size:11.5px}
+thead th{background:#e3f2f8;color:#1d4a63;text-align:left;padding:7px 9px;white-space:nowrap;font-weight:700;border-bottom:1px solid #cfe3ec;position:sticky;top:0}
+tbody td{padding:6px 9px;border-bottom:1px solid #eaf0f4;color:#33506a}
+tbody tr:nth-child(even){background:#f8fbfc}
+tbody tr:hover{background:#eaf7fb}
+tbody tr.clickrow{cursor:pointer}
+tfoot td{padding:7px 9px;background:#eef6fa;font-weight:750;color:#1d4a63}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.link{color:#0a7f9d;font-weight:700;cursor:pointer;background:none;border:0;padding:0;font-size:inherit}
+.chip{display:inline-block;border-radius:20px;padding:2px 8px;font-size:10px;font-weight:700;white-space:nowrap}
+.chip.good{background:#d9f3e9;color:#08765d}.chip.warn{background:#fff0ce;color:#94620b}.chip.bad{background:#ffe0df;color:#b52f37}.chip.neutral{background:#e6eef4;color:#486174}.chip.info{background:#dff2fa;color:#0b6f95}
+.inbar{display:flex;align-items:center;gap:7px;min-width:110px}
+.inbar .tr{flex:1;height:7px;background:#e6eef3;border-radius:6px;overflow:hidden}
+.inbar .tr i{display:block;height:100%;border-radius:6px}
+.na{color:var(--muted)}
+
+/* funnel strip (Tầng 2) */
+.fstrip{display:grid;grid-template-columns:repeat(6,1fr);gap:0;align-items:stretch}
+.fstep{position:relative;padding:8px 12px 10px;border-right:1px dashed #cfe0e9;min-width:0}
+.fstep:last-child{border-right:0}
+.fstep .fl{font-size:10px;font-weight:750;color:#4d7186;text-transform:uppercase;letter-spacing:.3px}
+.fstep .fv{font-size:22px;font-weight:800;color:#142e45;line-height:1.15;margin:2px 0}
+.fstep .fb{height:7px;background:#e4eef3;border-radius:6px;overflow:hidden}
+.fstep .fb i{display:block;height:100%;border-radius:6px}
+.fstep .fc{font-size:10.5px;color:#587083;margin-top:4px;display:flex;justify-content:space-between;gap:4px}
+.fstep .fc b{color:var(--navy)}
+
+/* stacked SLA bar */
+.stk{display:flex;height:14px;border-radius:6px;overflow:hidden;background:#e6eef3}
+.stk i{display:block;height:100%}
+.hrow{display:grid;grid-template-columns:48px 1fr 185px;gap:9px;align-items:center;font-size:11.5px;margin:6px 0}
+
+/* Tầng 3 */
+.todo{display:grid;grid-template-columns:22px 26px 1fr auto;gap:8px;align-items:center;padding:6px 4px;border-bottom:1px solid #edf2f5}
+.todo.done .tt{text-decoration:line-through;opacity:.5}
+.todo input{width:15px;height:15px;accent-color:var(--navy)}
+.todo .ti{width:26px;height:26px;border-radius:8px;background:#e6f4fa;color:#0b6f95;display:grid;place-items:center}
+.todo .ti svg{width:14px;height:14px}
+.todo small{display:block;color:var(--muted);font-size:10.5px}
+.tt{font-weight:650;font-size:12px}
+.iv{display:grid;grid-template-columns:46px 1fr auto;gap:10px;align-items:center;padding:6px 2px;border-bottom:1px solid #edf2f5}
+.iv .tm{font-weight:800;color:#0a7f9d}
+.iv small{display:block;color:var(--muted);font-size:10.5px}
+.wait{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.wait div{background:#eef7fb;border:1px solid #d3e8f1;border-radius:9px;padding:7px 9px}
+.wait b{font-size:20px;color:var(--navy);display:block;line-height:1.2}
+.wait span{font-size:10.5px;color:#587083}
+.perf{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:8px}
+.perf div{background:#eef7fb;border:1px solid #d3e8f1;border-radius:9px;padding:6px 9px}
+.perf b{font-size:19px;color:var(--navy);display:block;line-height:1.2}
+.perf span{font-size:10.5px;color:#587083}
+.stage{display:flex;height:11px;border-radius:5px;overflow:hidden;background:#e6eef3;min-width:110px}
+.stage i{display:block;height:100%}
+
+/* modal */
+.modalback{position:fixed;inset:0;background:#102b3e88;display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
+.modalback.show{display:flex}
+.modal{background:#fff;border-radius:14px;width:min(900px,96vw);max-height:88vh;overflow:auto;box-shadow:0 20px 60px #102b3e55}
+.modalhead{padding:12px 16px;background:linear-gradient(90deg,#e1f3fa,#f6fbfd);border-bottom:1px solid #d4e7ef;color:var(--navy);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2}
+.modalhead h3{margin:0;font-size:14px}
+.x{border:0;background:#fff;border:1px solid #cbdde7;color:#355468;border-radius:7px;padding:4px 9px}
+.modalbody{padding:14px 16px}
+.crumb{display:flex;gap:6px;align-items:center;font-size:11.5px;color:#597286;margin-bottom:10px;flex-wrap:wrap}
+.footnote{font-size:10.5px;color:#7b8c98;margin-top:8px}
+.empty{text-align:center;padding:18px;color:#7b8c98}
+.toast{position:fixed;bottom:20px;right:22px;background:#173d55;color:#fff;padding:10px 14px;border-radius:9px;box-shadow:var(--shadow);display:none;z-index:70}
+.toast.show{display:block}
+
+.crit{padding:8px 0;border-bottom:1px dashed #d6e5ed}.crit:last-child{border-bottom:0}
+.crit .ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pt{font-size:18px;font-weight:800}.pt small{font-size:11px;font-weight:600;color:var(--muted)}
+.pt.g{color:var(--good)}.pt.a{color:var(--warn)}.pt.r{color:var(--bad)}
+.cbar{display:flex;align-items:center;gap:10px;margin:6px 0 3px;font-size:12px}
+.cbar .tr{position:relative;flex:1;height:10px;background:#e4edf2;border-radius:6px}
+.cbar .tr i{display:block;height:100%;border-radius:6px}
+.cbar .tr s{position:absolute;top:-3px;width:2px;height:16px;background:#3E4095;border-radius:1px}
+.cbar em{font-style:normal;color:var(--muted);font-size:11px;margin-left:5px}
+.kpitot{display:flex;align-items:center;gap:14px;background:linear-gradient(90deg,#e1f3fa,#f6fbfd);border:1px solid #cfe5ef;border-radius:10px;padding:8px 12px;margin-bottom:6px}
+.kpitot b{font-size:26px;color:var(--navy);line-height:1}
+.act{display:grid;grid-template-columns:84px 1fr;gap:9px;padding:8px 0;border-bottom:1px solid #edf2f5;align-items:start}
+.act:last-child{border-bottom:0}.act small{display:block;color:var(--muted);font-size:11px}.act .tt2{font-weight:650}
+.wkgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.wkc{border:1px solid #d6e5ed;border-radius:10px;padding:8px 10px;background:#fff}
+.wkc.cur{border-color:#00A6E0;box-shadow:0 0 0 2px #00A6E033;background:#f3fbfe}
+.wkc.fut{background:#f7fafb;color:var(--muted)}.wkc.tot{background:#eef0fb;border-color:#c9cdee}
+.wkc .wh{display:flex;justify-content:space-between;gap:6px;align-items:flex-start;font-weight:700;font-size:12px}
+.wkc .wh small{display:block;font-weight:500;color:var(--muted);font-size:10.5px}
+.wkc .wn{margin:6px 0 4px}.wkc .wn b{font-size:22px;color:#142e45}.wkc .wn span{color:var(--muted);font-size:11px;margin-left:4px}
+.wkc .wf{font-size:10.5px;color:#587083;margin-top:6px}
+.mb{height:6px;background:#e4edf2;border-radius:6px;overflow:hidden}.mb i{display:block;height:100%;border-radius:6px}
+td.wk{min-width:98px}td.wk small{display:block;font-size:10px;color:var(--muted);margin-top:2px}td.wk.cur{background:#eef9ff}td.wk.fut{background:#f8fafb}
+.asof{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-left:4px solid var(--aqua);border-radius:10px;padding:7px 12px;margin-bottom:12px;font-size:12px}
+@media(max-width:1200px){.wkgrid{grid-template-columns:repeat(3,1fr)}}@media(max-width:780px){.wkgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:1200px){.k5{grid-template-columns:repeat(3,1fr)}.split,.split3{grid-template-columns:1fr}.fstrip{grid-template-columns:repeat(3,1fr)}.fstep{border-bottom:1px dashed #cfe0e9}}
+@media(max-width:780px){main{padding:12px}.rail{display:none}.pagehead{display:block}.actions{margin-top:8px}.k5,.k4{grid-template-columns:repeat(2,1fr)}.split2{grid-template-columns:1fr}.fstrip{grid-template-columns:repeat(2,1fr)}.wait,.perf{grid-template-columns:repeat(2,1fr)}.pop{min-width:260px}.tabs{width:100%}}
+</style></head>
+<body>
+<header class="top"><div class="brand"><div class="logo">B</div>BlueHire</div><span class="tag">● Số liệu minh họa</span><div class="topright"><span>Ocean Edu</span><div class="avatar">OE</div></div></header>
+<div class="shell">
+<nav class="rail" id="rail"></nav>
+<main>
+  <div class="pagehead"><div><div class="eyebrow">Recruitment intelligence · Ocean Edu</div><h1 id="pageTitle"></h1><div class="sub" id="pageSub"></div></div>
+    <div class="actions"><label class="mini" style="display:flex;align-items:center;gap:5px">Trạng thái dữ liệu (demo)<select class="stsel" id="stateSel" data-bind="ui.state"><option value="ok">Bình thường</option><option value="loading">Đang tải</option><option value="error">Lỗi kết nối</option><option value="empty">Không có dữ liệu</option></select></label><button class="btn" data-action="export">⇩ Xuất CSV</button><button class="btn primary" data-action="reset">↺ Đặt lại bộ lọc</button></div></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="scopebar" id="scopebar"></div>
+  <div id="view"></div>
+  <div class="footnote">Số liệu minh họa do hệ thống sinh ngẫu nhiên có kiểm soát (cùng bộ lọc → cùng số), chưa kết nối BlueHire/HRM. Mục tiêu (≥85%, ≤31 ngày, ≤5,5 triệu…) là giả định, cần HR khai báo chính thức.</div>
+</main></div>
+<div class="modalback" id="modal"></div><div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   2. TIỆN ÍCH
+   ===================================================================== */
+const $=(s,el=document)=>el.querySelector(s);
+const pad=n=>String(n).padStart(2,'0');
+const fmt=(n,d=0)=>(n==null||isNaN(n))?'—':Number(n).toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(a,b)=>b>0?a/b*100:null;                       // mẫu số 0 → null → hiển thị "Không áp dụng"
+const range=(a,b)=>{const r=[];for(let i=a;i<=b;i++)r.push(i);return r};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function hash(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
+function rng(seed){let a=hash(seed);return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const srnd=(x,r)=>{const f=Math.floor(x);return f+(r()<x-f?1:0)};   // làm tròn ngẫu nhiên không lệch
+const ymOf=(y,m)=>(y-2025)*12+(m-1);                  // ym: 0 = T1/2025 … 12 = T1/2026 … 23 = T12/2026
+const ymLabel=ym=>`T${ym%12+1}/${2025+Math.floor(ym/12)}`;
+const ymVal=ym=>`${2025+Math.floor(ym/12)}-${pad(ym%12+1)}`;
+const parseYm=s=>{const [y,m]=s.split('-').map(Number);return ymOf(y,m)};
+const addDays=(s,n)=>{const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d+n)).toISOString().slice(0,10)};
+const dim=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate();
+const dmy=s=>{const [y,m,d]=s.split('-');return `${d}/${m}/${y}`};
+const TODAY='2026-12-12';
+const curYm=parseYm(TODAY.slice(0,7));
+
+/* =====================================================================
+   3. DỮ LIỆU GỐC (thay bằng dữ liệu BlueHire khi có API)
+   ===================================================================== */
+/* 22 vùng theo danh sách HR cung cấp + Hội sở. Tên chi nhánh/BSA là dữ liệu mẫu — thay bằng danh mục thật từ BlueHire */
+const REG_DEF=[['hn1','Hà Nội 1','HN1',4],['hn2','Hà Nội 2','HN2',3],['v1a','Vùng 1A','1A',3],['v1b','Vùng 1B','1B',2],['v1c','Vùng 1C','1C',2],['v2a','Vùng 2A','2A',3],['v2b','Vùng 2B','2B',2],['v2c','Vùng 2C','2C',2],['v2d','Vùng 2D','2D',2],['v3a','Vùng 3A','3A',3],['v3b','Vùng 3B','3B',2],['v3c','Vùng 3C','3C',2],['v3d','Vùng 3D','3D',2],['v4a','Vùng 4A','4A',3],['v4b','Vùng 4B','4B',2],['v5a','Vùng 5A','5A',3],['v5b','Vùng 5B','5B',2],['v6a','Vùng 6A','6A',3],['v6b','Vùng 6B','6B',2],['v7','Vùng 7','V7',2],['bda','BDA','BDA',3],['hcm','HCM','HCM',4]];
+const REGIONS=[...REG_DEF.map(r=>({id:r[0],name:r[1]})),{id:'ho',name:'Hội sở (HO)'}];
+const RECRUITERS={an:'An',binh:'Bình',chi:'Chi',dung:'Dũng',ha:'Hà',khoa:'Khoa',linh:'Linh',nam:'Nam'};
+const REC_IDS=Object.keys(RECRUITERS);
+const LAST=['Nguyễn','Trần','Lê','Phạm','Hoàng','Phan','Vũ','Đặng','Bùi','Đỗ','Ngô','Dương'],MID=['Thị','Văn','Minh','Thu','Quốc','Ngọc','Đức','Thanh','Gia','Khánh'],GIVEN=['Lan','Hà','Mai','Huy','Tâm','Linh','Quân','Dương','Hân','Hoa','Bảo','Anh','Nga','Sơn','Trang','Hải'];
+const UNITS=[];
+REG_DEF.forEach((r,ri)=>{for(let j=1;j<=r[3];j++){const i=UNITS.length;UNITS.push({id:r[0]+'-'+j,name:`CN ${r[2]}-${pad(j)}`,region:r[0],size:+(.6+((i*37)%10)/10).toFixed(2),rec:REC_IDS[Math.floor(ri*REC_IDS.length/REG_DEF.length)],bsa:`${LAST[i%12]} ${MID[(i*3)%10]} ${GIVEN[(i*5)%16]}`})}});
+UNITS.push({id:'ho',name:'Phòng ban HO',region:'ho',size:.4,rec:'khoa',only:['CM','BSA','BM'],noKpi:true});
+const UNIT_BY_ID=Object.fromEntries(UNITS.map(u=>[u.id,u]));
+const REG_NAME=Object.fromEntries(REGIONS.map(r=>[r.id,r.name]));
+/* CDCM lấy từ Excel: Sale (ATL, EC, CSA), Đào tạo (TTL, CM), Kế toán (BSA), + ANKT, BM */
+const POS=[{id:'ANKT',w:1.2,ttf:24},{id:'CSA',w:1.5,ttf:22},{id:'EC',w:1.6,ttf:26},{id:'ATL',w:.6,ttf:34},{id:'TTL',w:.5,ttf:30},{id:'CM',w:.9,ttf:28},{id:'BSA',w:.5,ttf:33},{id:'BM',w:.2,ttf:44}];
+const SRC=[
+ {id:'gt',name:'Giới thiệu nội bộ',w:.25,cph:3,q:1.1},{id:'web',name:'Website nội bộ',w:.2,cph:4,q:1},
+ {id:'job',name:'Jobsite khác',w:.25,cph:7,q:.85},{id:'ads',name:'Ads (Facebook/Meta)',w:.15,cph:6,q:.8},
+ {id:'hunt',name:'HR Hunt',w:.05,cph:12,q:1.2},{id:'cn',name:'Chi nhánh tự tuyển',w:.1,cph:2.5,q:.95}];
+const SRC_NAME=Object.fromEntries(SRC.map(s=>[s.id,s.name]));
+const TARGET={etr:{7:3,30:8,60:12,90:15},comp:100,ttf:31,recv:85,cph:5.5,sla:90,annualBudget:72000}; // giả định — HR khai báo (triệu đồng)
+const REASONS=['Thiếu nguồn ứng viên','Ứng viên đổi lịch phỏng vấn','Chưa phản hồi thư mời','Ứng viên từ chối thư mời','Thu nhập chưa cạnh tranh'];
+const NAMES=['Nguyễn Thị Lan','Trần Văn Minh','Lê Hoàng Anh','Phạm Thu Hà','Võ Quốc Bảo','Đặng Ngọc Mai','Bùi Đức Huy','Hoàng Thanh Tâm','Phan Khánh Linh','Đỗ Minh Quân','Ngô Thùy Dương','Dương Gia Hân'];
+
+/* =====================================================================
+   4. BẢNG DỮ LIỆU: FUNNEL (đơn vị × CDCM × nguồn × tháng) và NEED (đơn vị × CDCM × tháng)
+   ===================================================================== */
+const FUNNEL=[],NEED=[];
+const season=ym=>.85+.25*Math.sin((ym%12-2)/12*2*Math.PI)+(ym>=12?.08:0);
+(function gen(){
+ for(let ym=0;ym<24;ym++)for(const u of UNITS)for(const p of POS){
+  if(u.only&&!u.only.includes(p.id))continue;
+  let hp=0;
+  for(const s of SRC){
+   const r=rng([u.id,p.id,s.id,ym].join('|'));
+   const exp=3.8*u.size*p.w*s.w*season(ym)*(.6+.8*r());
+   const apps=srnd(exp*7.1,r),scr=srnd(apps*(.55+.1*r()),r),itv=srnd(scr*(.5+.12*r()),r),
+         pass=srnd(itv*(.6+.12*r()),r),offer=srnd(pass*(.68+.1*r()),r),hired=srnd(offer*(.82+.1*r()),r);
+   const late=srnd(hired*(.06+.1*r()),r);
+   const l7=Math.min(hired,srnd(hired*.03/s.q,r)),l30=Math.min(hired,l7+srnd(hired*.05/s.q,r)),l60=Math.min(hired,l30+srnd(hired*.04/s.q,r)),l90=Math.min(hired,l60+srnd(hired*.03/s.q,r));
+   const cost=hired*s.cph*(.85+.3*r());
+   const ttf=Math.max(8,p.ttf+((hash(u.id)%7)-3)-(ym/23)*3+(r()-.5)*8),tth=Math.max(4,ttf*.5+(r()-.5)*4);
+   hp+=hired;
+   FUNNEL.push({unit:u.id,pos:p.id,src:s.id,ym,apps,scr,itv,pass,offer,hired,late,l7,l30,l60,l90,cost,ttf,tth});
+  }
+  const rn=rng(['need',u.id,p.id,ym].join('|'));
+  const plan=hp+srnd(hp*(.1+.3*rn())+.2*rn(),rn);
+  NEED.push({unit:u.id,pos:p.id,ym,plan,openStart:srnd(plan*(.15+.3*rn()),rn)});
+ }
+})();
+const FIELDS=['apps','scr','itv','pass','offer','hired','late','l7','l30','l60','l90','cost'];
+const ZERO=()=>({apps:0,scr:0,itv:0,pass:0,offer:0,hired:0,late:0,l7:0,l30:0,l60:0,l90:0,cost:0,ttfW:0,tthW:0});
+function match(f,r,u){return !((f.region&&u.region!==f.region)||(f.unit&&r.unit!==f.unit)||(f.pos&&r.pos!==f.pos)||(f.rec&&u.rec!==f.rec))}
+function aggF(f,months,keyFn){           // gộp FUNNEL theo bộ lọc f và danh sách tháng
+ const set=new Set(months),out=new Map();
+ for(const r of FUNNEL){if(!set.has(r.ym))continue;const u=UNIT_BY_ID[r.unit];
+  if(!match(f,r,u)||(f.src&&r.src!==f.src))continue;
+  const k=keyFn?keyFn(r,u):'all';let a=out.get(k);if(!a){a=ZERO();out.set(k,a)}
+  for(const x of FIELDS)a[x]+=r[x];a.ttfW+=r.ttf*r.hired;a.tthW+=r.tth*r.hired}
+ return out}
+const total=(f,M)=>aggF(f,M).get('all')||ZERO();
+function aggN(f,months,keyFn){           // gộp NEED (không có chiều nguồn)
+ const set=new Set(months),out=new Map();
+ for(const r of NEED){if(!set.has(r.ym))continue;const u=UNIT_BY_ID[r.unit];
+  if(!match(f,r,u))continue;
+  const k=keyFn?keyFn(r,u):'all';let a=out.get(k);if(!a){a={plan:0,openStart:0};out.set(k,a)}
+  a.plan+=r.plan;a.openStart+=r.openStart}
+ return out}
+const totalN=(f,M)=>aggN(f,M).get('all')||{plan:0,openStart:0};
+
+/* =====================================================================
+   5. KỲ BÁO CÁO + CHỈ SỐ TẦNG 1
+   ===================================================================== */
+function periodMonths(p){
+ if(p.mode==='year')return range(12,23);
+ if(p.mode==='range')return range(Math.min(p.from,p.to),Math.max(p.from,p.to));
+ return p.cum?range(Math.floor(p.ym/12)*12,p.ym):[p.ym]}
+function prevMonths(p){
+ if(p.mode==='year')return{months:range(0,11),label:'so với năm 2025'};
+ if(p.mode==='range'){const a=Math.min(p.from,p.to),b=Math.max(p.from,p.to),n=b-a+1;const m=range(a-n,a-1).filter(x=>x>=0);return{months:m.length===n?m:[],label:'so với kỳ trước'}}
+ if(p.cum)return{months:range(0,p.ym-12).filter(x=>x>=0),label:'so với cùng kỳ năm trước'};
+ return{months:p.ym>0?[p.ym-1]:[],label:'so với tháng trước'}}
+function kpis(f,M){
+ const a=total(f,M),n=totalN(f,M);
+ return{a,n,plan:n.plan,hired:a.hired,comp:pct(a.hired,n.plan),ttf:a.hired?a.ttfW/a.hired:null,tth:a.hired?a.tthW/a.hired:null,
+  recv:pct(a.hired,a.offer),cph:a.hired?a.cost/a.hired:null,e7:pct(a.l7,a.hired),e30:pct(a.l30,a.hired),e60:pct(a.l60,a.hired),e90:pct(a.l90,a.hired),sla:pct(a.hired-a.late,a.hired)}}
+
+/* =====================================================================
+   6. TRẠNG THÁI GIAO DIỆN
+   ===================================================================== */
+const DEF=()=>({tier:1,
+ t1:{scope:'all',scopeId:'',mode:'month',ym:22,from:18,to:22,cum:false,area:'region'},
+ t2:{rankBy:'src',mode:'month',ym:22,region:'',unit:'',pos:'',rec:'',src:''},
+ t3:{unit:UNITS[0].id,view:'day',date:TODAY,month:TODAY.slice(0,7),role:'bsa',sub:'daily',kym:curYm},
+ t3k:{region:'',unit:'',rec:'',status:'all',wide:'no',page:0},
+ ui:{state:'ok'},modal:null,done:{}});
+let S=DEF();
+const t1Filter=()=>S.t1.scope==='region'?{region:S.t1.scopeId}:S.t1.scope==='unit'?{unit:S.t1.scopeId}:{};
+const scopeName=()=>S.t1.scope==='region'?REG_NAME[S.t1.scopeId]:S.t1.scope==='unit'?UNIT_BY_ID[S.t1.scopeId].name:'Toàn hệ thống';
+
+/* =====================================================================
+   7. THÀNH PHẦN UI DÙNG CHUNG
+   ===================================================================== */
+const ICON={target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ check:'<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6"/><path d="m16 11 2 2 4-4"/>',
+ coins:'<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3 3 7 3s7-1.3 7-3V6"/><path d="M5 12v6c0 1.7 3 3 7 3s7-1.3 7-3v-6"/>',
+ out:'<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6"/><path d="M17 11h5"/>',
+ brief:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2.5.6 4 2.2 4 5.5"/>',
+ cal:'<rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+ alert:'<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/>',
+ file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'};
+const ico=n=>`<span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg></span>`;
+const icoRaw=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
+function dl(cur,prv,{unit='',d=1,lower=false,rel=false,label=''}={}){
+ if(cur==null||prv==null||(rel&&!prv))return`<span class="dl neutral">—<small>${label}</small></span>`;
+ const diff=rel?(cur-prv)/prv*100:cur-prv;const good=lower?diff<=0:diff>=0;
+ const arrow=Math.abs(diff)<.05?'→':diff>0?'↑':'↓';
+ return`<span class="dl ${good?'good':'bad'}">${arrow} ${fmt(Math.abs(diff),d)}${unit}<small>${label}</small></span>`}
+const bigPct=(v,d=0)=>v==null?'<div class="value na">Không áp dụng</div>':`<div class="value">${fmt(v,d)}%</div>`;
+const kpi=(cls,icon,label,body,{click='',tip='',more=''}={})=>`<div class="kpi ${cls}${click?' click':''}" ${click?`data-action="${click}"`:''} title="${esc(tip)}"><div class="label">${ico(icon)}${label}</div>${more?`<span class="more">${more}</span>`:''}${body}</div>`;
+function niceStep(max){const raw=Math.max(1,max/5);const p=Math.pow(10,Math.floor(Math.log10(raw))),n=raw/p;return Math.max(1,(n<=1?1:n<=2?2:n<=5?5:10)*p)}
+function groupedBars(cats,series,{w=640,h=190}={}){
+ const pl=34,pr=6,pt=20,pb=26,max=Math.max(1,...series.flatMap(s=>s.vals)),step=niceStep(max),top=Math.ceil(max/step)*step;
+ const iw=w-pl-pr,ih=h-pt-pb,gw=iw/cats.length,bw=Math.min(30,gw*.72/series.length);let g='';
+ for(let v=0;v<=top;v+=step){const y=pt+ih-ih*v/top;g+=`<line x1="${pl}" x2="${w-pr}" y1="${y}" y2="${y}" class="grid"/><text x="${pl-5}" y="${y+4}" class="ax" text-anchor="end">${v}</text>`}
+ cats.forEach((c,i)=>{const cx=pl+gw*i+gw/2;series.forEach((s,j)=>{const v=s.vals[i],bh=ih*v/top,x=cx-series.length*bw/2+j*bw;
+   g+=`<rect x="${x+1}" y="${pt+ih-bh}" width="${bw-2}" height="${Math.max(bh,0)}" rx="3" fill="${s.color}"/><text x="${x+bw/2}" y="${pt+ih-bh-4}" class="lbl" text-anchor="middle">${v}</text>`});
+  g+=`<text x="${cx}" y="${h-8}" class="ax" text-anchor="middle">${c}</text>`});
+ return`<svg viewBox="0 0 ${w} ${h}" class="chart" role="img">${g}</svg>`}
+function donut(parts,center,sub,size=132,th=20){
+ const r=(size-th)/2,C=2*Math.PI*r,tot=parts.reduce((a,p)=>a+p.v,0)||1;let off=0,s='';
+ for(const p of parts){const len=C*p.v/tot;s+=`<circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${p.color}" stroke-width="${th}" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 ${size/2} ${size/2})"/>`;off+=len}
+ return`<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="#e6eef3" stroke-width="${th}"/>${s}<text x="${size/2}" y="${size/2+2}" text-anchor="middle" font-size="22" font-weight="800" fill="#142e45">${center}</text><text x="${size/2}" y="${size/2+16}" text-anchor="middle" font-size="10" fill="#62778a">${sub}</text></svg>`}
+const seg=(path,opts,val)=>`<span class="seg">${opts.map(o=>`<button class="${o.v===val?'on':''}" data-action="set" data-path="${path}" data-val="${o.v}">${o.t}</button>`).join('')}</span>`;
+const sel=(bind,opts,val,type='')=>`<select data-bind="${bind}" ${type?`data-type="${type}"`:''}>${opts.map(o=>`<option value="${o.v}" ${String(o.v)===String(val)?'selected':''}>${esc(o.t)}</option>`).join('')}</select>`;
+const fld=(label,html)=>`<label>${label}${html}</label>`;
+const rateChip=(v,tgt,lower=false)=>v==null?'<span class="chip neutral">Không áp dụng</span>':((lower?v<=tgt:v>=tgt)?'<span class="chip good">Đạt</span>':(lower?v<=tgt*1.1:v>=tgt*.85)?'<span class="chip warn">Cần theo dõi</span>':'<span class="chip bad">Chưa đạt</span>');
+
+/* =====================================================================
+   8. TẦNG 1 · BODs
+   ===================================================================== */
+function chartMonths(p){if(p.mode==='year')return range(12,23);if(p.mode==='range'){let a=Math.min(p.from,p.to),b=Math.max(p.from,p.to);if(b-a>11)a=b-11;return range(a,b)}return range(Math.max(0,p.ym-5),p.ym)}
+function filtersT1(){
+ const t=S.t1,months=range(12,23).map(ym=>({v:ym,t:'Tháng '+(ym%12+1)+'/2026'}));
+ let sc='';
+ if(t.scope==='region')sc=fld('Vùng',sel('t1.scopeId',REGIONS.map(r=>({v:r.id,t:r.name})),t.scopeId));
+ if(t.scope==='unit')sc=fld('Đơn vị',sel('t1.scopeId',UNITS.map(u=>({v:u.id,t:u.name})),t.scopeId));
+ let tm='';
+ if(t.mode==='month')tm=fld('Tháng',`<input type="month" min="2026-01" max="2026-12" value="${ymVal(t.ym)}" data-bind="t1.ym" data-type="ym">`)+`<label class="chk"><input type="checkbox" ${t.cum?'checked':''} data-bind="t1.cum" data-type="bool"> Lũy kế từ đầu năm</label>`;
+ if(t.mode==='year')tm=`<span class="hint" style="padding-bottom:8px">Năm 2026 (T1–T12)</span>`;
+ if(t.mode==='range')tm=fld('Từ tháng',`<input type="month" min="2025-01" max="2026-12" value="${ymVal(t.from)}" data-bind="t1.from" data-type="ym">`)+fld('Đến tháng',`<input type="month" min="2025-01" max="2026-12" value="${ymVal(t.to)}" data-bind="t1.to" data-type="ym">`);
+ return fld('Phạm vi',seg('t1.scope',[{v:'all',t:'Toàn hệ thống'},{v:'region',t:'Theo vùng'},{v:'unit',t:'Theo đơn vị'}],t.scope))+sc+
+  fld('Thời gian',seg('t1.mode',[{v:'month',t:'Tháng'},{v:'year',t:'Năm'},{v:'range',t:'Khoảng thời gian'}],t.mode))+tm}
+
+function viewT1(){
+ const t=S.t1,f=t1Filter(),M=periodMonths(t),P=prevMonths(t);
+ const c=kpis(f,M),p=P.months.length?kpis(f,P.months):null,lbl=P.label;
+ const endYm=Math.max(...M),ytd=total(f,range(Math.floor(endYm/12)*12,endYm));
+ const sizeScope=UNITS.filter(u=>(!f.region||u.region===f.region)&&(!f.unit||u.id===f.unit)).reduce((a,u)=>a+u.size,0),sizeAll=UNITS.reduce((a,u)=>a+u.size,0);
+ const budget=TARGET.annualBudget*sizeScope/sizeAll,ytdPct=pct(ytd.cost,budget);
+ /* 5 thẻ */
+ const k1=kpi('t-aqua','target','Hoàn thành kế hoạch',bigPct(c.comp)+`<div class="row2"><span class="meta">Thực tế <b>${fmt(c.hired)}</b> / Chỉ tiêu <b>${fmt(c.plan)}</b> HC</span>${dl(c.comp,p&&p.comp,{unit:' đ%',label:lbl})}</div><div class="minibar"><i style="width:${Math.min(100,c.comp||0)}%"></i></div>`,{tip:'Tỷ lệ hoàn thành = HC thực tế đã onboard / HC theo kế hoạch × 100%. Mục tiêu '+TARGET.comp+'%'});
+ const k2=kpi('t-teal','clock','Thời gian lấp đầy vị trí',(c.ttf==null?'<div class="value na">Không áp dụng</div>':`<div class="value">${fmt(c.ttf,0)}<small>ngày</small></div>`)+`<div class="row2"><span class="meta">Mục tiêu ≤ ${TARGET.ttf} ngày</span>${dl(c.ttf,p&&p.ttf,{unit:' ngày',d:0,lower:true,label:lbl})}</div>`,{click:'ttf',more:'Chi tiết ›',tip:'Time to fill = Ngày tiếp nhận thực tế − Ngày phát sinh nhu cầu, tính theo từng suất rồi lấy trung bình. Bấm để xem chi tiết từng chi nhánh/vị trí.'});
+ const k3=kpi('t-navy','check','Tỷ lệ tiếp nhận',bigPct(c.recv)+`<div class="row2"><span class="meta">Tiếp nhận <b>${fmt(c.hired)}</b> / Trúng tuyển <b>${fmt(c.a.offer)}</b></span>${dl(c.recv,p&&p.recv,{unit:' đ%',label:lbl})}</div><div class="meta">Mục tiêu ≥ ${TARGET.recv}%</div>`,{tip:'Tỷ lệ tiếp nhận = Tiếp nhận / Trúng tuyển × 100%'});
+ const k4=kpi('t-amber','coins','Chi phí tuyển dụng',(c.cph==null?'<div class="value na">Không áp dụng</div>':`<div class="value">${fmt(c.cph,1)}<small>triệu/HC</small></div>`)+`<div class="row2"><span class="meta">Target ≤ ${fmt(TARGET.cph,1)} triệu</span>${dl(c.cph,p&&p.cph,{unit:'%',d:0,rel:true,lower:true,label:lbl})}</div><div class="meta">Ngân sách YTD <b>${fmt(ytd.cost/1000,1)}</b> / ${fmt(budget/1000,1)} tỷ · ${fmt(ytdPct,0)}%</div><div class="minibar"><i style="width:${Math.min(100,ytdPct||0)}%"></i></div>`,{click:'cph',more:'Drill-down ›',tip:'Cost per hire = Tổng chi phí trực tiếp (Ads, jobsite, agency, referral) / HC onboard. Bấm để drill-down Job Title → Region → Source → Recruiter.'});
+ const k5=kpi('t-coral','out','Tỷ lệ nghỉ việc sớm',`<div class="tri"><div><b>${c.e7==null?'—':fmt(c.e7,1)+'%'}</b><span>≤ 7 ngày</span></div><div><b>${c.e30==null?'—':fmt(c.e30,1)+'%'}</b><span>≤ 30 ngày</span></div><div><b>${c.e60==null?'—':fmt(c.e60,1)+'%'}</b><span>≤ 60 ngày</span></div><div><b>${c.e90==null?'—':fmt(c.e90,1)+'%'}</b><span>≤ 90 ngày</span></div></div><div class="row2"><span class="meta">${fmt(c.a.l7)} / ${fmt(c.hired)} NS đủ theo dõi</span>${dl(c.e7,p&&p.e7,{unit:' đ%',lower:true,label:'7D '+lbl})}</div>`,{tip:'Early Turnover Rate = NS nghỉ việc dưới 7/30/60/90 ngày / NS đã đủ thời gian theo dõi'});
+ /* biểu đồ */
+ const cm=chartMonths(t),ca=cm.map(ym=>totalN(f,[ym]).plan),cb=cm.map(ym=>total(f,[ym]).hired);
+ const open=Math.max(0,c.plan-c.hired);
+ /* vị trí khó tuyển */
+ const hard=hardPositions(f,M),byPos={};hard.forEach(h=>{(byPos[h.pos]=byPos[h.pos]||[]).push(h)});
+ const ov=Object.entries(byPos).map(([pos,a])=>{const w=a.reduce((x,y)=>x+y.hired,0);return{pos,units:a.length,over:a.reduce((x,y)=>x+y.over*y.hired,0)/w,top:a.slice().sort((x,y)=>y.over-x.over)[0]}}).sort((a,b)=>b.over-a.over);
+ /* kết quả theo vùng/chi nhánh */
+ const keyFn=t.area==='region'?(r,u)=>u.region:(r,u)=>u.id,ga=aggF(f,M,keyFn),gn=aggN(f,M,keyFn);
+ const rows=[...gn.keys()].map(k=>{const a=ga.get(k)||ZERO(),n=gn.get(k);return{k,name:t.area==='region'?REG_NAME[k]:UNIT_BY_ID[k].name,plan:n.plan,hired:a.hired,comp:pct(a.hired,n.plan),ttf:a.hired?a.ttfW/a.hired:null}}).sort((a,b)=>(b.comp??-1)-(a.comp??-1));
+ const col=v=>v==null?'#9fb3c1':v>=TARGET.comp*.9?'#00998A':v>=TARGET.comp*.75?'#D99117':'#D94A4A';
+ return`<section class="section"><div class="sectitle"><h2>01 · KẾT QUẢ TUYỂN DỤNG TRỌNG TÂM</h2><small>${scopeName()} · ${periodText(t)} · ${lbl}</small></div><div class="secbody">
+ <div class="grid k5">${k1}${k2}${k3}${k4}${k5}</div>
+ <div class="split" style="margin-top:10px">
+  <div class="chartbox"><div class="charttitle">Kế hoạch và nhận việc theo tháng <span class="mini">Đơn vị: nhân sự</span></div>${groupedBars(cm.map(y=>ymLabel(y)),[{name:'Kế hoạch',color:'#3E4095',vals:ca},{name:'Nhận việc',color:'#00B5F0',vals:cb}])}<div class="legend"><span><i class="dot" style="background:#3E4095"></i>Kế hoạch</span><span><i class="dot" style="background:#00B5F0"></i>Nhận việc</span></div></div>
+  <div class="chartbox"><div class="charttitle">Nhu cầu · Đã tuyển · Đang tuyển <span class="mini">${periodText(t)}</span></div><div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center;padding:6px 0">${donut([{v:c.hired,color:'#00998A'},{v:open,color:'#E8A33A'}],fmt(c.plan),'nhu cầu')}<div style="display:grid;gap:8px;font-size:12px"><div><i class="dot" style="background:#00998A"></i>Đã tuyển <b>${fmt(c.hired)}</b> <span class="mini">(${fmt(c.comp,0)}%)</span></div><div><i class="dot" style="background:#E8A33A"></i>Đang tuyển <b>${fmt(open)}</b> <span class="mini">(${c.plan?fmt(open/c.plan*100,0):'—'}%)</span></div><div class="mini">Nhu cầu = số thiếu so với định biên<br>(không hiển thị đúng hạn / quá hạn)</div></div></div></div>
+ </div></div></section>
+ <section class="section"><div class="sectitle"><h2>02 · VỊ TRÍ KHÓ TUYỂN</h2><button class="link" data-action="hard">Xem chi tiết →</button></div><div class="secbody">
+ ${ov.length?`<div class="tablewrap"><table class="exp"><caption hidden>Vị trí khó tuyển</caption><thead><tr><th>Chức danh (CDCM)</th><th class="num">Số đơn vị vượt SLA</th><th class="num">Số ngày quá hạn TB</th><th>Đơn vị nặng nhất</th><th>Nguyên nhân chính</th></tr></thead><tbody>${ov.slice(0,5).map(o=>`<tr><td><b>${o.pos}</b></td><td class="num">${o.units}</td><td class="num">${fmt(o.over,0)} ngày</td><td>${UNIT_BY_ID[o.top.unit].name}</td><td>${o.top.reason}</td></tr>`).join('')}</tbody></table></div><div class="footnote">Hiển thị tổng quan theo CDCM. Vị trí khó tuyển = thời gian lấp đầy TB vượt mục tiêu ${TARGET.ttf} ngày. Bấm "Xem chi tiết" để xem theo từng chi nhánh.</div>`:'<div class="empty">Không có vị trí vượt SLA trong phạm vi này.</div>'}
+ </div></section>
+ <section class="section"><div class="sectitle"><h2>03 · KẾT QUẢ THEO ${t.area==='region'?'VÙNG':'CHI NHÁNH'}</h2>${seg('t1.area',[{v:'region',t:'Theo vùng'},{v:'unit',t:'Theo chi nhánh'}],t.area)}</div><div class="secbody"><div class="tablewrap"><table class="exp"><caption hidden>Kết quả theo ${t.area}</caption><thead><tr><th>${t.area==='region'?'Vùng':'Đơn vị'}</th><th class="num">Chỉ tiêu</th><th class="num">Thực tế</th><th class="num">Còn thiếu</th><th>% hoàn thành</th><th class="num">TTF (ngày)</th><th>Đánh giá</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${r.name}</b></td><td class="num">${fmt(r.plan)}</td><td class="num">${fmt(r.hired)}</td><td class="num">${fmt(Math.max(0,r.plan-r.hired))}</td><td><div class="inbar"><div class="tr"><i style="width:${Math.min(100,r.comp||0)}%;background:${col(r.comp)}"></i></div><span>${r.comp==null?'N/A':fmt(r.comp,1)+'%'}</span></div></td><td class="num">${fmt(r.ttf,0)}</td><td>${rateChip(r.comp,TARGET.comp*.9)}</td></tr>`).join('')}</tbody></table></div></div></section>`}
+const periodText=t=>t.mode==='year'?'Năm 2026':t.mode==='range'?`${ymLabel(Math.min(t.from,t.to))} – ${ymLabel(Math.max(t.from,t.to))}`:(t.cum?`Lũy kế T1 – ${ymLabel(t.ym)}`:'Tháng '+ymLabel(t.ym).slice(1));
+function hardPositions(f,M){
+ const g=aggF(f,M,(r)=>r.unit+'|'+r.pos),out=[];
+ for(const[k,a]of g){if(a.hired<1)continue;const ttf=a.ttfW/a.hired;if(ttf>TARGET.ttf){const[unit,pos]=k.split('|');out.push({unit,pos,ttf,over:Math.round(ttf-TARGET.ttf),hired:a.hired,reason:REASONS[hash(k)%REASONS.length]})}}
+ return out.sort((a,b)=>b.over-a.over)}
+
+/* ---------- modal Tầng 1 ---------- */
+function modalTTF(){
+ const f=t1Filter(),M=periodMonths(S.t1),g=aggF(f,M,r=>r.unit+'|'+r.pos);
+ const rows=[...g].filter(([,a])=>a.hired>0).map(([k,a])=>({unit:k.split('|')[0],pos:k.split('|')[1],n:a.hired,ttf:a.ttfW/a.hired})).sort((a,b)=>b.ttf-a.ttf);
+ const tot=total(f,M);
+ return{title:'Thời gian lấp đầy vị trí (Time to fill)',body:`<div class="hint" style="margin-bottom:8px">Trung bình theo từng suất đã lấp đầy · ${scopeName()} · ${periodText(S.t1)}. Time to fill = ngày tiếp nhận thực tế − ngày phát sinh nhu cầu.</div><div class="tablewrap"><table class="exp"><caption hidden>Time to fill</caption><thead><tr><th>STT</th><th>Tên chi nhánh</th><th>Vị trí</th><th class="num">Số suất</th><th class="num">Thời gian lấp đầy (ngày)</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td>${UNIT_BY_ID[r.unit].name}</td><td><b>${r.pos}</b></td><td class="num">${r.n}</td><td class="num">${fmt(r.ttf,1)} ${r.ttf>TARGET.ttf?'<span class="chip bad">vượt mục tiêu</span>':''}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3">Time to fill trung bình (khớp thẻ)</td><td class="num">${fmt(tot.hired)}</td><td class="num">${fmt(tot.hired?tot.ttfW/tot.hired:null,1)}</td></tr></tfoot></table></div>`}}
+const CPH_L=[{k:'pos',n:'Job Title'},{k:'region',n:'Region'},{k:'src',n:'Source'},{k:'rec',n:'Recruiter'}];
+const cphName=(k,v)=>k==='region'?REG_NAME[v]:k==='src'?SRC_NAME[v]:k==='rec'?'CVTD '+RECRUITERS[v]:v;
+function modalCPH(){
+ const m=S.modal,depth=m.path.length,lv=CPH_L[Math.min(depth,3)],base={...t1Filter()};m.path.forEach(x=>base[x.k]=x.v);
+ const kf={pos:r=>r.pos,region:(r,u)=>u.region,src:r=>r.src,rec:(r,u)=>u.rec}[lv.k];
+ const M=periodMonths(S.t1),g=aggF(base,M,kf),tot=total(base,M),avg=tot.hired?tot.cost/tot.hired:0;
+ const rows=[...g].filter(([,a])=>a.hired>0).map(([k,a])=>({k,hired:a.hired,cost:a.cost,cph:a.cost/a.hired})).sort((a,b)=>b.cph-a.cph),mx=Math.max(1,...rows.map(r=>r.cph));
+ const crumb=`<div class="crumb"><button class="link" data-action="cph-back" data-i="0">Tổng</button>${m.path.map((x,i)=>`› <button class="link" data-action="cph-back" data-i="${i+1}">${cphName(x.k,x.v)}</button>`).join('')} <span class="mini">· đang xem theo <b>${lv.n}</b> (${CPH_L.map(l=>l.n).join(' → ')})</span></div>`;
+ return{title:'Chi phí tuyển dụng / nhân sự · drill-down',body:crumb+`<div class="tablewrap"><table><thead><tr><th>${lv.n}</th><th class="num">Onboard</th><th class="num">Chi phí (triệu)</th><th>CPH (triệu/HC)</th></tr></thead><tbody>${rows.map(r=>`<tr class="${depth<3?'clickrow':''}" ${depth<3?`data-action="cph-drill" data-k="${lv.k}" data-v="${r.k}"`:''}><td><b>${cphName(lv.k,r.k)}</b>${depth<3?' ›':''}</td><td class="num">${fmt(r.hired)}</td><td class="num">${fmt(r.cost,0)}</td><td><div class="inbar"><div class="tr"><i style="width:${r.cph/mx*100}%;background:${r.cph>TARGET.cph?'#D94A4A':'#00998A'}"></i></div><span>${fmt(r.cph,1)}</span></div></td></tr>`).join('')}</tbody><tfoot><tr><td>Trung bình</td><td class="num">${fmt(tot.hired)}</td><td class="num">${fmt(tot.cost,0)}</td><td>${fmt(avg,1)}</td></tr></tfoot></table></div><div class="footnote">Chỉ tính chi phí trực tiếp (Ads, jobsite, agency, referral). Màu đỏ = vượt target ${fmt(TARGET.cph,1)} triệu.</div>`}}
+function modalHard(){
+ const rows=hardPositions(t1Filter(),periodMonths(S.t1));
+ return{title:'Vị trí khó tuyển · chi tiết theo chi nhánh',body:rows.length?`<div class="tablewrap"><table class="exp"><caption hidden>Vị trí khó tuyển chi tiết</caption><thead><tr><th>Đơn vị</th><th>Chức danh</th><th class="num">Số ngày quá hạn</th><th class="num">TTF TB</th><th>Nguyên nhân</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${UNIT_BY_ID[r.unit].name}</td><td><b>${r.pos}</b></td><td class="num">${r.over} ngày</td><td class="num">${fmt(r.ttf,1)}</td><td>${r.reason}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Không có dữ liệu.</div>'}}
+
+/* =====================================================================
+   9. TẦNG 2 · HRDM / RES / RO
+   ===================================================================== */
+function t2Opts(){const t=S.t2,units=UNITS.filter(u=>!t.region||u.region===t.region),recs=[...new Set(units.filter(u=>!t.unit||u.id===t.unit).map(u=>u.rec))],pos=t.unit&&UNIT_BY_ID[t.unit].only?POS.filter(p=>UNIT_BY_ID[t.unit].only.includes(p.id)):POS;return{units,recs,pos}}
+function filtersT2(){
+ const t=S.t2,o=t2Opts();
+ const tm=t.mode==='month'?fld('Tháng',`<input type="month" min="2026-01" max="2026-12" value="${ymVal(t.ym)}" data-bind="t2.ym" data-type="ym">`):'<span class="hint" style="padding-bottom:8px">Năm 2026</span>';
+ return fld('Thời gian',seg('t2.mode',[{v:'month',t:'Tháng'},{v:'year',t:'Năm'}],t.mode))+tm+
+  fld('① Vùng',sel('t2.region',[{v:'',t:'Tất cả vùng'},...REGIONS.map(r=>({v:r.id,t:r.name}))],t.region))+
+  fld('② Phòng ban / Chi nhánh',sel('t2.unit',[{v:'',t:'Tất cả'},...o.units.map(u=>({v:u.id,t:u.name}))],t.unit))+
+  fld('③ Vị trí (CDCM)',sel('t2.pos',[{v:'',t:'Tất cả vị trí'},...o.pos.map(p=>({v:p.id,t:p.id}))],t.pos))+
+  fld('④ CVTD phụ trách',sel('t2.rec',[{v:'',t:'Tất cả CVTD'},...o.recs.map(r=>({v:r,t:RECRUITERS[r]}))],t.rec))+
+  fld('⑤ Nguồn tuyển',sel('t2.src',[{v:'',t:'Tất cả nguồn'},...SRC.map(s=>({v:s.id,t:s.name}))],t.src))}
+const costV=(v,avg)=>{if(v==null||!avg)return['neutral','Chưa đủ dữ liệu'];const q=v/avg;return q<=.85?['good','● Rẻ']:q<=1.15?['neutral','◆ Trung bình']:['bad','■ Đắt']};
+function advice(cv,qv){ // cv: CP/nhận việc, qv: chất lượng so TB
+ if(cv[0]==='good'&&qv>=0)return['good','▲ Nên đẩy mạnh'];
+ if(cv[0]==='bad'&&qv<0)return['bad','■ Xem lại / giảm'];
+ if(cv[0]==='bad')return['warn','▲ Giữ, thương lượng giá'];
+ if(cv[0]==='good')return['warn','▲ Rẻ nhưng giữ chân thấp'];
+ return['neutral','◆ Duy trì']}
+function rankSection(f,M){
+ const by=S.t2.rankBy||'src',g=by==='src'?aggF(f,M,r=>r.src):aggF(f,M,(r,u)=>u.region),nm=k=>by==='src'?SRC_NAME[k]:REG_NAME[k];
+ const rows=[...g.keys()].map(k=>{const x=g.get(k);return{k,name:nm(k),x,cpa:x.apps?x.cost*1000/x.apps:null,cph:x.hired?x.cost/x.hired:null,qual:x.hired?(1-x.l60/x.hired)*100:null}}).filter(r=>r.x.apps>0);
+ const T=rows.reduce((a,r)=>({apps:a.apps+r.x.apps,hired:a.hired+r.x.hired,cost:a.cost+r.x.cost,l60:a.l60+r.x.l60}),{apps:0,hired:0,cost:0,l60:0});
+ if(!rows.length||!T.hired)return'<div class="empty">Chưa có dữ liệu chi phí trong phạm vi lọc.</div>';
+ const avgA=T.cost*1000/T.apps,avgH=T.cost/T.hired,avgQ=(1-T.l60/T.hired)*100;
+ const rk=(key)=>{const v=rows.filter(r=>r[key]!=null).sort((a,b)=>a[key]-b[key]);const m=new Map();v.forEach((r,i)=>m.set(r.k,i+1));return m},rA=rk('cpa'),rH=rk('cph');
+ rows.sort((a,b)=>(rH.get(a.k)??99)-(rH.get(b.k)??99));
+ const ok=rows.filter(r=>r.cph!=null&&r.x.hired>=3),best=ok[0],worst=ok[ok.length-1],maxH=Math.max(...rows.map(r=>r.cph||0));
+ const body=rows.map(r=>{const small=r.x.hired<3,ca=costV(r.cpa,avgA),ch=costV(r.cph,avgH),ad=small?['neutral','Ít dữ liệu']:advice(ch,r.qual==null?0:r.qual-avgQ);
+  return`<tr><td><b>${r.name}</b></td><td class="num">${fmt(r.x.apps)}</td><td class="num">${fmt(r.x.hired)}</td><td class="num">${fmt(r.x.cost,0)} tr</td><td class="num"><b>#${rA.get(r.k)??'–'}</b> ${r.cpa==null?'N/A':fmt(r.cpa,0)+' nghìn'}<br><span class="chip ${ca[0]}">${ca[1]}</span></td><td class="num"><b>#${rH.get(r.k)??'–'}</b> ${r.cph==null?'N/A':fmt(r.cph,1)+' triệu'}<br><span class="chip ${ch[0]}">${ch[1]}</span></td><td style="min-width:120px"><div class="mb avgtick"><i style="width:${maxH?(r.cph||0)/maxH*100:0}%;background:${ch[0]==='good'?'#00998A':ch[0]==='bad'?'#E8625E':'#7fb6d6'}"></i><s style="left:${maxH?avgH/maxH*100:0}%" title="Trung bình ${fmt(avgH,1)} triệu"></s></div></td><td class="num">${r.qual==null?'N/A':fmt(r.qual,0)+'%'}</td><td><span class="chip ${ad[0]}">${ad[1]}</span></td></tr>`}).join('');
+ return`<div class="rk"><div class="g">Rẻ nhất / nhận việc<b>${best?best.name:'—'}</b>${best?fmt(best.cph,1)+' triệu':''}</div><div class="b">Đắt nhất / nhận việc<b>${worst?worst.name:'—'}</b>${worst?fmt(worst.cph,1)+' triệu'+(best&&best.cph?` · gấp ${fmt(worst.cph/best.cph,1)} lần`:''):''}</div><div class="n">Trung bình chung<b>${fmt(avgH,1)} triệu / nhận việc</b>${fmt(avgA,0)} nghìn / hồ sơ</div></div>
+ <div style="margin-bottom:8px">${seg('t2.rankBy',[{v:'src',t:'Theo nguồn / kênh'},{v:'region',t:'Theo vùng'}],by)}</div>
+ <div class="tablewrap"><table class="exp"><caption hidden>Xếp hạng chi phí tuyển dụng</caption><thead><tr><th>${by==='src'?'Nguồn / kênh':'Vùng'}</th><th class="num">Hồ sơ</th><th class="num">Nhận việc</th><th class="num">Chi phí</th><th class="num">Chi phí / hồ sơ</th><th class="num">Chi phí / nhận việc</th><th>So với trung bình</th><th class="num">Còn làm sau 60 ngày</th><th>Đánh giá nhanh</th></tr></thead><tbody>${body}</tbody></table></div>
+ <div class="footnote">Xếp hạng #1 = chi phí thấp nhất. Rẻ ≤ 85% trung bình, Đắt &gt; 115% trung bình (ngưỡng giả định). Đánh giá nhanh kết hợp chi phí/nhận việc với tỷ lệ còn làm sau 60 ngày so với trung bình (${fmt(avgQ,0)}%); dòng dưới 3 nhận việc ghi "Ít dữ liệu". Vạch tím = mức trung bình. Chi phí tính theo triệu đồng.</div>`}
+const monthEnd=ym=>{const y=2025+Math.floor(ym/12),m=ym%12+1;return`${y}-${pad(m)}-${pad(dim(y,m))}`};
+function retentionSection(f,M){
+ const last=M[M.length-1],ms=range(Math.max(0,last-5),last),ST=[7,30,60,90],thr=TARGET.etr;
+ const verdict=(p,d)=>p<=thr[d]?['good','● Đạt']:p<=thr[d]*1.25?['warn','▲ Theo dõi']:['bad','■ Vượt ngưỡng'];
+ let worst=null;
+ const body=ms.map(ym=>{const x=total(f,[ym]),end=monthEnd(ym),tds=ST.map(d=>{
+   const done=daysBetween(end,TODAY)>=d,l=x['l'+d];
+   if(!x.hired)return'<td class="num na">N/A</td>';
+   if(!done)return`<td class="num"><span class="na">Đang theo dõi</span><br><small class="na">đủ ${dmy(addDays(end,d))}</small></td>`;
+   const pc=l/x.hired*100,v=verdict(pc,d);const q=pc/thr[d];if(!worst||q>worst.q)worst={q,ym,d,pc};
+   return`<td class="num"><b>${fmt(l)}</b> NV · ${fmt(pc,1)}%<br><span class="chip ${v[0]}">${v[1]}</span></td>`}).join('');
+  return`<tr><td><b>${ymLabel(ym).slice(1)}</b></td><td class="num">${fmt(x.hired)}</td>${tds}</tr>`}).join('');
+ const sum=worst?(worst.q>1?`Cần chú ý: nhân sự nhận việc <b>${ymLabel(worst.ym).slice(1)}</b> nghỉ ≤ ${worst.d} ngày ở mức <b>${fmt(worst.pc,1)}%</b>, vượt ngưỡng ${thr[worst.d]}%.`:`Các nhóm đã đủ thời gian theo dõi đều trong ngưỡng. Mốc sát ngưỡng nhất: ≤ ${worst.d} ngày của ${ymLabel(worst.ym).slice(1)} (${fmt(worst.pc,1)}%).`):'Chưa có nhóm nào đủ thời gian theo dõi.';
+ return`<div class="insight" style="font-size:12.5px;margin-bottom:8px">${sum}</div><div class="tablewrap"><table class="exp"><caption hidden>Theo dõi nhân sự mới 7-30-60-90 ngày</caption><thead><tr><th>Tháng nhận việc</th><th class="num">Nhận việc</th>${ST.map(d=>`<th class="num">Nghỉ ≤ ${d} ngày<small style="display:block;font-weight:500">ngưỡng ${thr[d]}%</small></th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div><div class="footnote">Theo dõi theo tháng nhận việc (6 tháng gần nhất đến ${ymLabel(last).slice(1)}). Mốc chưa đủ số ngày hiển thị "Đang theo dõi" kèm ngày đủ dữ liệu, không tính vào đánh giá. Ngưỡng 3% / 8% / 12% / 15% là giả định, HR chốt theo báo cáo duy trì TD04, TD05.</div>`}
+function viewT2(){
+ const t=S.t2,f={region:t.region,unit:t.unit,pos:t.pos,rec:t.rec,src:t.src},M=t.mode==='year'?range(12,23):[t.ym],P=t.mode==='year'?range(0,11):[t.ym-1];
+ const a=total(f,M),pa=total(f,P),lbl=t.mode==='year'?'so với 2025':'so với tháng trước';
+ const steps=[['apps','Ứng tuyển','#3159B8'],['scr','Đạt sàng lọc','#2f86c9'],['itv','Phỏng vấn','#00A6E0'],['pass','Đạt phỏng vấn','#14b2c4'],['offer','Trúng tuyển','#0aa79a'],['hired','Tiếp nhận','#00877a']];
+ const strip=`<div class="fstrip">${steps.map(([k,n,c],i)=>`<div class="fstep"><div class="fl">${n}</div><div class="fv">${fmt(a[k])}</div><div class="fb"><i style="width:${a.apps?Math.max(3,a[k]/a.apps*100):0}%;background:${c}"></i></div><div class="fc"><span>${i?`→ <b>${a[steps[i-1][0]]?fmt(pct(a[k],a[steps[i-1][0]]),1)+'%':'N/A'}</b> so bước trước`:'Đầu phễu'}</span></div><div class="fc">${dl(a[k],pa[k],{unit:'%',d:0,rel:true,label:''})}</div></div>`).join('')}</div><div class="footnote">Tỷ lệ chuyển đổi giữa các bước hiển thị ngay trên từng nấc phễu. Chuyển đổi tổng Ứng tuyển → Tiếp nhận: <b>${a.apps?fmt(pct(a.hired,a.apps),1)+'%':'Không áp dụng'}</b> · so sánh ${lbl}.</div>`;
+ /* nguồn */
+ const gs=aggF(f,M,r=>r.src);
+ const srcRows=SRC.filter(s=>gs.has(s.id)).map(s=>{const x=gs.get(s.id);return{s,x,conv:pct(x.hired,x.apps),cph:x.hired?x.cost/x.hired:null,qual:x.hired?(1-x.l60/x.hired)*100:null}});
+ /* SLA theo vị trí */
+ const gp=aggF(f,M,r=>r.pos),slaRows=POS.filter(p=>gp.has(p.id)&&gp.get(p.id).hired>0).map(p=>({p:p.id,x:gp.get(p.id),sla:pct(gp.get(p.id).hired-gp.get(p.id).late,gp.get(p.id).hired)}));
+ /* hiệu suất CVTD */
+ const fr={...f,src:''},gr=aggF(f,M,(r,u)=>u.rec),gn=aggN(f,M,(r,u)=>u.rec),gn0=aggN(f,[M[0]],(r,u)=>u.rec);
+ const recRows=[...gn.keys()].map(k=>{const x=gr.get(k)||ZERO(),n=gn.get(k),n0=gn0.get(k)||{openStart:0};return{k,start:n0.openStart,open:Math.max(0,n.plan-x.hired),gross:x.hired,net:x.hired-x.l60,resp:pct(x.hired,n.plan),tth:x.hired?x.tthW/x.hired:null,ttf:x.hired?x.ttfW/x.hired:null,sla:pct(x.hired-x.late,x.hired),e7:pct(x.l7,x.hired),plan:n.plan,late:x.late,l7:x.l7,ttfW:x.ttfW,tthW:x.tthW}});
+ const T=recRows.reduce((s,r)=>({start:s.start+r.start,open:s.open+r.open,gross:s.gross+r.gross,net:s.net+r.net,plan:s.plan+r.plan,late:s.late+r.late,l7:s.l7+r.l7,ttfW:s.ttfW+r.ttfW,tthW:s.tthW+r.tthW}),{start:0,open:0,gross:0,net:0,plan:0,late:0,l7:0,ttfW:0,tthW:0});
+ return`<section class="section"><div class="sectitle"><h2>01 · PHỄU TUYỂN DỤNG</h2><small>Đang tắc ở bước nào? · ${t.mode==='year'?'Năm 2026':'Tháng '+ymLabel(t.ym).slice(1)}</small></div><div class="secbody">${strip}</div></section>
+ <section class="section"><div class="sectitle"><h2>02 · HIỆU QUẢ THEO NGUỒN TUYỂN</h2><small>Số lượng · tỷ lệ · chi phí · chất lượng</small></div><div class="secbody"><div class="tablewrap"><table class="exp"><caption hidden>Hiệu quả nguồn tuyển</caption><thead><tr><th>Nguồn</th><th class="num">HSUV</th><th class="num">Đạt tiêu chuẩn</th><th class="num">Nhận việc</th><th class="num">Chuyển đổi HSUV→Nhận việc</th><th class="num">Chi phí / nhận việc</th><th class="num">Chất lượng (còn làm sau 60 ngày)</th></tr></thead><tbody>${srcRows.map(r=>`<tr><td><b>${r.s.name}</b></td><td class="num">${fmt(r.x.apps)}</td><td class="num">${fmt(r.x.scr)}</td><td class="num">${fmt(r.x.hired)}</td><td class="num">${r.conv==null?'N/A':fmt(r.conv,1)+'%'}</td><td class="num">${r.cph==null?'N/A':fmt(r.cph,1)+' triệu'}</td><td class="num">${r.qual==null?'N/A':fmt(r.qual,1)+'%'}</td></tr>`).join('')}</tbody></table></div><div class="footnote">"Chất lượng" tạm tính = % nhân sự tiếp nhận vẫn làm việc sau 60 ngày — cần HR chốt định nghĩa chính thức.</div></div></section>
+ <section class="section"><div class="sectitle"><h2>03 · XẾP HẠNG CHI PHÍ TUYỂN DỤNG</h2><small>Chi phí / hồ sơ · chi phí / nhận việc · đánh giá nhanh</small></div><div class="secbody">${rankSection(f,M)}</div></section>
+ <div class="split2">
+ <section class="section" style="margin-bottom:12px"><div class="sectitle"><h2>04 · TÌNH TRẠNG SLA THEO VỊ TRÍ</h2><small>Theo phễu lọc Vùng / CN</small></div><div class="secbody">${slaRows.length?slaRows.map(r=>`<div class="hrow"><b>${r.p}</b><div class="stk" title="Đúng hạn ${r.x.hired-r.x.late} · Quá hạn ${r.x.late}"><i style="width:${r.sla??0}%;background:#00998A"></i><i style="width:${100-(r.sla??0)}%;background:#E8625E"></i></div><span>${fmt(r.x.hired-r.x.late)} đúng · ${fmt(r.x.late)} quá · <b>${r.sla==null?'N/A':fmt(r.sla,0)+'%'}</b></span></div>`).join('')+`<div class="legend"><span><i class="dot" style="background:#00998A"></i>Đúng hạn</span><span><i class="dot" style="background:#E8625E"></i>Quá hạn</span><span>Mục tiêu ≥ ${TARGET.sla}%</span></div>`:'<div class="empty">Không có dữ liệu.</div>'}</div></section>
+ <section class="section" style="margin-bottom:12px"><div class="sectitle"><h2>05 · NHẬN XÉT NHANH</h2><small>Tự sinh từ số liệu đang lọc</small></div><div class="secbody" style="font-size:12px;line-height:1.7">${insights(a,srcRows,slaRows,steps)}</div></section>
+ </div>
+ <section class="section"><div class="sectitle"><h2>06 · HIỆU SUẤT BỘ PHẬN TUYỂN DỤNG</h2><small>Nhu cầu · Gross/Net hire · TTH · TTF · SLA · nghỉ việc sớm</small></div><div class="secbody"><div class="tablewrap"><table class="exp"><caption hidden>Hiệu suất CVTD</caption><thead><tr><th>CVTD</th><th class="num">Nhu cầu đầu kỳ</th><th class="num">Nhu cầu hiện tại</th><th class="num">Gross hire</th><th class="num">Net hire</th><th class="num">Tỷ lệ đáp ứng</th><th class="num">Time to hire</th><th class="num">Time to fill</th><th class="num">Tuyển đúng SLA</th><th class="num">ETR 7D</th></tr></thead><tbody>${recRows.map(r=>`<tr><td><b>${RECRUITERS[r.k]}</b></td><td class="num">${fmt(r.start)}</td><td class="num">${fmt(r.open)}</td><td class="num">${fmt(r.gross)}</td><td class="num">${fmt(r.net)}</td><td class="num">${r.resp==null?'N/A':fmt(r.resp,0)+'%'}</td><td class="num">${r.tth==null?'N/A':fmt(r.tth,0)+' ngày'}</td><td class="num">${r.ttf==null?'N/A':fmt(r.ttf,0)+' ngày'}</td><td class="num">${r.sla==null?'N/A':fmt(r.sla,0)+'%'}</td><td class="num">${r.e7==null?'N/A':fmt(r.e7,1)+'%'}</td></tr>`).join('')}</tbody><tfoot><tr><td>Tổng</td><td class="num">${fmt(T.start)}</td><td class="num">${fmt(T.open)}</td><td class="num">${fmt(T.gross)}</td><td class="num">${fmt(T.net)}</td><td class="num">${T.plan?fmt(pct(T.gross,T.plan),0)+'%':'N/A'}</td><td class="num">${T.gross?fmt(T.tthW/T.gross,0)+' ngày':'N/A'}</td><td class="num">${T.gross?fmt(T.ttfW/T.gross,0)+' ngày':'N/A'}</td><td class="num">${T.gross?fmt(pct(T.gross-T.late,T.gross),0)+'%':'N/A'}</td><td class="num">${T.gross?fmt(pct(T.l7,T.gross),1)+'%':'N/A'}</td></tr></tfoot></table></div><div class="footnote">Time to hire: từ ngày có hồ sơ (hoặc ngày phát sinh nhu cầu nếu hồ sơ có trước) → nhận việc. Net hire = Gross hire − nhân sự nghỉ ≤ 60 ngày. Khi lọc theo Nguồn, cột nhu cầu vẫn tính theo toàn bộ nguồn.</div></div></section>
+ <section class="section"><div class="sectitle"><h2>07 · THEO DÕI NHÂN SỰ MỚI 7 · 30 · 60 · 90 NGÀY</h2><small>Hàng tháng · theo phạm vi đang lọc</small></div><div class="secbody">${retentionSection(f,M)}</div></section>`}
+function insights(a,srcRows,slaRows,steps){
+ if(!a.apps)return'<span class="na">Chưa có dữ liệu trong phạm vi lọc.</span>';
+ const conv=steps.slice(1).map((s,i)=>({n:s[1],v:pct(a[s[0]],a[steps[i][0]])})).filter(x=>x.v!=null).sort((x,y)=>x.v-y.v)[0];
+ const bestSrc=srcRows.filter(r=>r.conv!=null&&r.x.hired>=3).sort((x,y)=>y.conv-x.conv)[0],costSrc=srcRows.filter(r=>r.cph!=null&&r.x.hired>=3).sort((x,y)=>y.cph-x.cph)[0],worstSla=slaRows.filter(r=>r.sla!=null&&r.x.hired>=3).sort((x,y)=>x.sla-y.sla)[0];
+ return`<div>• Bước chuyển đổi thấp nhất: <b>${conv?conv.n+' ('+fmt(conv.v,1)+'%)':'—'}</b></div>${bestSrc?`<div>• Nguồn chuyển đổi tốt nhất: <b>${bestSrc.s.name}</b> (${fmt(bestSrc.conv,1)}%)</div>`:''}${costSrc?`<div>• Nguồn chi phí/nhận việc cao nhất: <b>${costSrc.s.name}</b> (${fmt(costSrc.cph,1)} triệu)</div>`:''}${worstSla?`<div>• SLA thấp nhất: <b>${worstSla.p}</b> (${fmt(worstSla.sla,0)}% đúng hạn)</div>`:''}<div class="mini" style="margin-top:6px">Gợi ý: đối chiếu với bảng hiệu suất CVTD bên dưới để điều phối nguồn lực.</div>`}
+
+/* =====================================================================
+   10. TẦNG 3 · BM / BSA / RO
+   ===================================================================== */
+const T3POS=u=>POS.filter(p=>!u.only||u.only.includes(p.id));
+const t3Date=()=>{const t=S.t3;if(t.view==='day')return t.date;if(t.month===TODAY.slice(0,7))return TODAY;const[y,m]=t.month.split('-').map(Number);return`${t.month}-${pad(dim(y,m))}`};
+function t3Snap(unitId,date){
+ const u=UNIT_BY_ID[unitId];
+ return T3POS(u).map(p=>{const r=rng(`t3|${unitId}|${p.id}|${date}`);
+  const short=srnd(u.size*p.w*.9*(.5+r()),r),leaving=srnd(u.size*p.w*.4*r(),r),need=short+leaving;
+  const cands=need?srnd(need*(1.5+2*r()),r):srnd(r()*1.2,r),st=[0,0,0,0],w=[.3,.3,.2,.2];
+  for(let i=0;i<cands;i++){let x=r(),k=0,acc=0;for(;k<3;k++){acc+=w[k];if(x<acc)break}st[k]++}
+  const status=need===0?'—':cands<need?'Thiếu ứng viên':r()<.25?'Sắp quá hạn':'Đang tuyển';
+  return{pos:p.id,short,leaving,need,cands,st,status}})}
+function t3Interviews(unitId,date){
+ const u=UNIT_BY_ID[unitId],r=rng('iv|'+unitId+'|'+date),n=srnd(u.size*2.4*(.6+.8*r()),r),pos=T3POS(u),out=[];
+ for(let i=0;i<n;i++){const h=9+Math.floor(r()*9),m=r()<.5?'00':'30';out.push({date,time:`${pad(h)}:${m}`,name:NAMES[Math.floor(r()*NAMES.length)],pos:pos[Math.floor(r()*pos.length)].id,mode:r()<.6?'Trực tiếp':'Online'})}
+ return out.sort((a,b)=>a.time.localeCompare(b.time))}
+const TASKS=[['Phản hồi kết quả PV','file'],['Duyệt đề xuất tuyển','brief'],['Gửi lịch phỏng vấn','cal'],['Cập nhật kết quả PV','file'],['Phản hồi thư mời','mail'],['Sơ loại hồ sơ mới','users']];
+function t3Tasks(unitId,date){
+ const u=UNIT_BY_ID[unitId],r=rng('tk|'+unitId+'|'+date),n=Math.max(3,srnd(3+u.size*2,r)),out=[];
+ for(let i=0;i<n;i++){const t=TASKS[Math.floor(r()*TASKS.length)],over=r()<.4?1+Math.floor(r()*3):0;out.push({key:`${unitId}|${date}|${i}`,name:t[0],icon:t[1],who:t[0].includes('đề xuất')?UNIT_BY_ID[unitId].name:NAMES[Math.floor(r()*NAMES.length)],over})}
+ return out.sort((a,b)=>b.over-a.over)}
+function t3Wait(unitId,date){const u=UNIT_BY_ID[unitId],r=rng('wt|'+unitId+'|'+date);return[srnd(1+u.size*2.5*r(),r),srnd(1+u.size*3*r(),r),srnd(u.size*2.5*r(),r),srnd(u.size*2*r(),r)]}
+function t3Act(unitId,date){const u=UNIT_BY_ID[unitId],r=rng('ac|'+unitId+'|'+date);return{apps:srnd(u.size*8*(.5+r()),r),itv:srnd(u.size*3*(.4+r()),r),hired:srnd(u.size*1.1*r(),r)}}
+function filtersT3(){
+ const t=S.t3,k=S.t3k,cn=UNITS.filter(u=>!u.noKpi);
+ let h=fld('Vai trò xem (demo phân quyền)',seg('t3.role',[{v:'bsa',t:'BSA chi nhánh'},{v:'cvtd',t:'CVTD · toàn vùng'}],t.role))+fld('Nội dung',seg('t3.sub',[{v:'daily',t:'Công việc hôm nay'},{v:'kpi',t:'KPI & Link đăng tuyển'}],t.sub));
+ if(t.role==='bsa')h+=fld('Chi nhánh được phân quyền',sel('t3.unit',cn.map(u=>({v:u.id,t:u.name})),t.unit))+'<span class="chip info" style="margin-bottom:7px">🔒 Chỉ xem số liệu chi nhánh này</span>';
+ else if(t.sub==='daily')h+=fld('Chi nhánh / đơn vị',sel('t3.unit',UNITS.map(u=>({v:u.id,t:u.name})),t.unit));
+ else{const us=cn.filter(u=>!k.region||u.region===k.region),recs=[...new Set(us.filter(u=>!k.unit||u.id===k.unit).map(u=>u.rec))];
+  h+=fld('Vùng',sel('t3k.region',[{v:'',t:'Tất cả vùng'},...REGIONS.filter(r=>r.id!=='ho').map(r=>({v:r.id,t:r.name}))],k.region))+fld('Chi nhánh',sel('t3k.unit',[{v:'',t:'Tất cả'},...us.map(u=>({v:u.id,t:u.name}))],k.unit))+fld('CVTD',sel('t3k.rec',[{v:'',t:'Tất cả CVTD'},...recs.map(r=>({v:r,t:RECRUITERS[r]}))],k.rec))+fld('Link tháng',sel('t3k.status',[{v:'all',t:'Tất cả'},{v:'bad',t:'Chưa hoàn thành'},{v:'ok',t:'Hoàn thành'}],k.status))}
+ if(t.sub==='daily')h+=fld('Xem theo',seg('t3.view',[{v:'day',t:'Ngày'},{v:'month',t:'Tháng'}],t.view))+(t.view==='day'?fld('Ngày',`<input type="date" min="2026-01-01" max="2026-12-31" value="${t.date}" data-bind="t3.date">`):fld('Tháng',`<input type="month" min="2026-01" max="2026-12" value="${t.month}" data-bind="t3.month">`));
+ else h+=fld('Tháng',`<input type="month" min="2026-01" max="2026-12" value="${ymVal(t.kym)}" data-bind="t3.kym" data-type="ym">`);
+ return h}
+function viewT3(){return S.t3.sub==='kpi'?viewKPI():viewT3Daily()}
+function viewT3Daily(){
+ const t=S.t3,u=UNIT_BY_ID[t.unit],snapD=t3Date(),rows=t3Snap(t.unit,snapD),day=t.view==='day';
+ const sumN=k=>rows.reduce((a,r)=>a+r[k],0),needT=sumN('need'),leaveT=sumN('leaving'),shortT=sumN('short'),candT=sumN('cands');
+ const stT=[0,1,2,3].map(i=>rows.reduce((a,r)=>a+r.st[i],0));
+ /* lịch PV */
+ let ivs=[];if(day)ivs=t3Interviews(t.unit,t.date);else{const[y,m]=t.month.split('-').map(Number);for(let d=1;d<=dim(y,m);d++)ivs=ivs.concat(t3Interviews(t.unit,`${t.month}-${pad(d)}`))}
+ const tasks=t3Tasks(t.unit,snapD).map(x=>({...x,done:!!S.done[x.key]})),overT=tasks.filter(x=>x.over>0&&!x.done).length;
+ const wait=t3Wait(t.unit,snapD);
+ /* popup */
+ const popNeed=`<div><h4>Nhu cầu theo CDCM (từ ANKT tới BM)</h4><table><thead><tr><th>CDCM</th><th class="num">Thiếu so định biên</th><th class="num">Sắp nghỉ ⚠</th><th class="num">Nhu cầu</th></tr></thead><tbody>${rows.filter(r=>r.need>0).map(r=>`<tr><td><b>${r.pos}</b></td><td class="num">${r.short}</td><td class="num">${r.leaving?'<span class="chip warn">'+r.leaving+'</span>':0}</td><td class="num"><b>${r.need}</b></td></tr>`).join('')||'<tr><td colspan="4" class="na">Không có nhu cầu</td></tr>'}</tbody></table><div class="mini" style="margin-top:5px">Sắp nghỉ = nhân sự đã lên đơn nghỉ việc trong vòng 60 ngày.</div></div>`;
+ const popApp=`<div><h4>Ứng viên đang có theo CDCM & giai đoạn</h4><table><thead><tr><th>CDCM</th><th class="num">Chưa xử lý</th><th class="num">Chưa sơ loại</th><th class="num">Chưa hẹn PV</th><th class="num">Chưa có QĐ TD</th><th class="num">Tổng</th></tr></thead><tbody>${rows.filter(r=>r.cands>0).map(r=>`<tr><td><b>${r.pos}</b></td>${r.st.map(v=>`<td class="num">${v}</td>`).join('')}<td class="num"><b>${r.cands}</b></td></tr>`).join('')||'<tr><td colspan="6" class="na">Không có ứng viên</td></tr>'}</tbody></table></div>`;
+ const popIv=`<div><h4>Lịch phỏng vấn chưa cập nhật kết quả</h4>${ivs.slice(0,6).map(i=>`<div class="iv"><span class="tm">${i.time}</span><span>${i.name}<small>${i.pos}</small></span><span class="chip info">${i.mode}</span></div>`).join('')||'<span class="na">Không có lịch</span>'}</div>`;
+ const k1=`<div class="kpi t-aqua hov" tabindex="0" data-action="pop" title="Nhu cầu = Số thiếu hiện tại so với định biên + sắp nghỉ. Bấm để xem theo CDCM."><div class="label">${ico('brief')}Nhu cầu</div><div class="value">${needT}<small>vị trí cần tuyển</small></div><div class="meta">${leaveT?`<span class="chip warn">⚠ ${leaveT} sắp nghỉ</span> `:''}Thiếu ${shortT} so với định biên</div><div class="pop">${popNeed}</div></div>`;
+ const k2=`<div class="kpi t-navy hov" tabindex="0" data-action="pop" title="Ứng tuyển = chưa xử lý + chưa sơ loại + chưa hẹn PV + chưa có QĐ tuyển dụng"><div class="label">${ico('users')}Ứng tuyển</div><div class="value">${candT}<small>ứng viên đang có</small></div><div class="meta">${stT[0]} chưa xử lý · ${stT[1]} chưa sơ loại · ${stT[2]} chưa hẹn PV</div><div class="pop">${popApp}</div></div>`;
+ const k3=`<div class="kpi t-teal hov" tabindex="0" data-action="pop" title="Lịch PV = UV đã có lịch hẹn và đang 'Chưa cập nhật kết quả phỏng vấn'. ${day?'Lọc theo ngày: đếm trong ngày.':'Lọc theo tháng: đếm tổng lịch trong tháng.'}"><div class="label">${ico('cal')}Lịch phỏng vấn</div><div class="value">${ivs.length}<small>${day?'hôm nay':'trong tháng'}</small></div><div class="meta">${day?'Chưa cập nhật kết quả PV':'Tổng lịch hẹn theo tháng'}</div><div class="pop r">${popIv}</div></div>`;
+ const k4=kpi(overT?'t-coral':'t-slate','alert','Task quá hạn',`<div class="value">${overT}<small>task</small></div><div class="meta">${tasks.filter(x=>x.over===0&&!x.done).length} task đến hạn hôm nay</div>`,{tip:'Task quá hạn đo theo SLA từng bước trong quy trình tuyển dụng'});
+ /* pipeline */
+ const stCol=['#b8c6d1','#7fb6d6','#3f9bc8','#3E4095'],stLbl=['Chưa xử lý','Chưa sơ loại','Chưa hẹn PV','Chưa có QĐ TD'];
+ const pipe=rows.filter(r=>r.need>0||r.cands>0).map(r=>`<tr><td><b>${r.pos}</b></td><td class="num">${r.need}</td><td class="num">${r.cands}</td><td><div class="stage" title="${stLbl.map((l,i)=>l+': '+r.st[i]).join(' · ')}">${r.st.map((v,i)=>`<i style="width:${r.cands?v/r.cands*100:0}%;background:${stCol[i]}"></i>`).join('')}</div></td><td><span class="chip ${r.status==='Đang tuyển'?'info':r.status==='Sắp quá hạn'?'warn':r.status==='—'?'neutral':'bad'}">${r.status}</span></td></tr>`).join('');
+ /* hiệu suất CN */
+ const[ty,tm]=snapD.split('-').map(Number),mo=[ymOf(ty,tm)],pf=total({unit:t.unit},mo),pn=totalN({unit:t.unit},mo);
+ const days=range(0,6).map(i=>addDays(snapD,i-6)),act=days.map(d=>t3Act(t.unit,d));
+ const iconOf=n=>icoRaw(n);
+ return`${dailyBanner()}<div class="grid k4" style="margin-bottom:12px">${k1}${k2}${k3}${k4}</div>
+ <div class="split3">
+ <section class="section" style="margin-bottom:12px"><div class="sectitle"><h2>TÌNH TRẠNG XỬ LÝ CÁC VỊ TRÍ</h2><small>${u.name} · ${dmy(snapD)}</small></div><div class="secbody"><div class="tablewrap"><table class="exp"><caption hidden>Tình trạng xử lý</caption><thead><tr><th>CDCM</th><th class="num">Cần tuyển</th><th class="num">UV đang có</th><th>Giai đoạn UV</th><th>Trạng thái</th></tr></thead><tbody>${pipe||'<tr><td colspan="5" class="empty">Không có vị trí cần tuyển.</td></tr>'}</tbody></table></div><div class="legend">${stLbl.map((l,i)=>`<span><i class="dot" style="background:${stCol[i]}"></i>${l}</span>`).join('')}</div></div></section>
+ <section class="section" style="margin-bottom:12px"><div class="sectitle"><h2>QUẢN LÝ TASK · HÔM NAY</h2><small>Nhắc theo SLA chuẩn · tick để hoàn thành</small></div><div class="secbody">${tasks.map(x=>`<div class="todo ${x.done?'done':''}"><input type="checkbox" ${x.done?'checked':''} data-action="task" data-key="${x.key}"><span class="ti">${iconOf(x.icon)}</span><span><span class="tt">${x.name}</span><small>${x.who}</small></span>${x.over>0?`<span class="chip bad">Quá hạn ${x.over} ngày</span>`:'<span class="chip neutral">Hôm nay</span>'}</div>`).join('')}</div></section>
+ </div>
+ <div class="split3">
+ <section class="section" style="margin-bottom:12px"><div class="sectitle"><h2>LỊCH PHỎNG VẤN CHI TIẾT</h2><small>${day?dmy(t.date):'Tháng '+t.month.split('-').reverse().join('/')}</small></div><div class="secbody">${ivs.length?ivs.slice(0,day?12:10).map(i=>`<div class="iv"><span class="tm">${day?i.time:dmy(i.date).slice(0,5)+' '+i.time}</span><span><b>${i.name}</b><small>${i.pos}</small></span><span class="chip info">${i.mode}</span></div>`).join('')+(ivs.length>10&&!day?`<div class="footnote">… và ${ivs.length-10} lịch khác trong tháng</div>`:''):'<div class="empty">Không có lịch phỏng vấn.</div>'}</div></section>
+ <section class="section" style="margin-bottom:12px"><div class="sectitle"><h2>CHỜ XỬ LÝ</h2><small>Ứng viên chờ phản hồi</small></div><div class="secbody"><div class="wait"><div><b>${wait[0]}</b><span>Đề xuất chờ xác nhận / phê duyệt</span></div><div><b>${wait[1]}</b><span>UV chờ kết quả phỏng vấn</span></div><div><b>${wait[2]}</b><span>UV chờ kết quả tuyển dụng</span></div><div><b>${wait[3]}</b><span>UV chờ nhận việc</span></div></div></div></section>
+ </div>
+ <section class="section"><div class="sectitle"><h2>HIỆU SUẤT TUYỂN DỤNG CỦA CHI NHÁNH</h2><small>Tháng ${ymLabel(mo[0]).slice(1)} · hoạt động 7 ngày gần nhất</small></div><div class="secbody"><div class="split"><div><div class="perf"><div><b>${fmt(pn.plan)}</b><span>Nhu cầu (tháng)</span></div><div><b>${fmt(pf.hired)}</b><span>Tuyển mới</span></div><div><b>${pf.hired?fmt(pf.tthW/pf.hired,0)+' ngày':'N/A'}</b><span>Time to hire</span></div><div><b>${pf.hired?fmt(pf.ttfW/pf.hired,0)+' ngày':'N/A'}</b><span>Time to fill</span></div></div><div class="hint">Time to hire: từ khi có hồ sơ → tuyển thành công 1 ứng viên · Time to fill: → lấp đầy 1 vị trí.</div></div>
+ <div class="chartbox"><div class="charttitle">Hoạt động tuyển dụng của đơn vị <span class="mini">7 ngày đến ${dmy(snapD).slice(0,5)}</span></div>${groupedBars(days.map(d=>dmy(d).slice(0,5)),[{color:'#3159B8',vals:act.map(a=>a.apps)},{color:'#7fcdee',vals:act.map(a=>a.itv)},{color:'#00998A',vals:act.map(a=>a.hired)}],{w:520,h:170})}<div class="legend"><span><i class="dot" style="background:#3159B8"></i>Ứng tuyển</span><span><i class="dot" style="background:#7fcdee"></i>Hẹn phỏng vấn</span><span><i class="dot" style="background:#00998A"></i>Nhận việc</span></div></div></div></div></section>`}
+
+/* =====================================================================
+   10b. KPI BSA CHI NHÁNH + CHỈ TIÊU LINK ĐĂNG TUYỂN  (Tầng 3 · tab "KPI & Link đăng tuyển")
+   Nguồn thật: Báo cáo "Chỉ tiêu link đăng tuyển" (phân hệ Báo cáo) + "KPI tuyển dụng của BSA chi nhánh"
+   ===================================================================== */
+const LINK_X=3;          // Chỉ tiêu link / tuần  = Thiếu đầu tuần × 3
+const CV_X=3;            // Chỉ tiêu CV  / tháng = Thiếu đầu tháng × 3
+const W_RECV=3,W_LINK=2,W_CV=3;   // tỷ trọng điểm KPI: tiếp nhận 3đ · bài đăng 2đ · hồ sơ ứng viên 3đ (tối đa 8đ)
+/* Nhóm vị trí theo Excel: kpi = tính vào KPI tiếp nhận; base = tính vào chỉ tiêu link & CV (trừ BM, BSA, ANKT, tạp vụ) */
+const GROUPS=[
+ {id:'BM',n:'BM',kpi:true,base:false,db:u=>1,k:.15},
+ {id:'Sale',n:'Sale (EC, ATL)',kpi:true,base:true,db:u=>Math.max(3,Math.round(u.size*8)),k:1.6},
+ {id:'Dao',n:'Đào tạo (CM, TTL)',kpi:true,base:true,db:u=>Math.max(2,Math.round(u.size*3.5)),k:.8},
+ {id:'BSA',n:'BSA',kpi:false,base:false,db:u=>1,k:.2},
+ {id:'CSA',n:'CSA',kpi:false,base:false,db:u=>Math.max(1,Math.round(u.size*1.2)),k:.25}];
+const ud=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};
+const daysBetween=(a,b)=>Math.round((ud(b)-ud(a))/864e5);
+const mondayOf=s=>addDays(s,-((new Date(ud(s)).getUTCDay()+6)%7));
+/* 4 tuần/tháng, tuần bắt đầu thứ Hai (tuần 1 = tuần chứa ngày mùng 1), giống báo cáo gốc: 30/11–06/12, 07/12–13/12 … */
+function monthInfo(ym){
+ const y=2025+Math.floor(ym/12),m=ym%12+1,key=`${y}-${pad(m)}`,D=dim(y,m),first=key+'-01',last=`${key}-${pad(D)}`;
+ const w1=mondayOf(first),weeks=range(0,3).map(i=>({i,start:addDays(w1,i*7),end:addDays(w1,i*7+6)}));
+ const tk=TODAY.slice(0,7);
+ return{y,m,key,D,first,last,weeks,asOf:key<tk?last:key===tk?TODAY:null,past:key<tk}}
+const elapsedDays=(mi,date)=>!date||date<mi.first?0:date>mi.last?mi.D:+date.slice(8);
+const BSA_CACHE={};
+function bsaBase(u,ym){
+ const key=u.id+'|'+ym;if(BSA_CACHE[key])return BSA_CACHE[key];
+ const r=rng('bsa|'+key),mult=.5+1.6*((hash(u.id)%100)/100)*(.6+.8*r()),g={};
+ const perf={hire:.4+.9*r(),link:.6+.65*r(),cv:.5+.9*r()};
+ GROUPS.forEach(G=>{const db=G.db(u),short=Math.min(db,srnd(G.k*u.size*mult*(.5+r()),r)),exc=short?0:(r()<.15?1:0);
+  g[G.id]={db,short,exc,lv:db-short+exc,fin:Math.min(short,srnd(short*perf.hire*(.6+.8*r()),r))}});
+ return BSA_CACHE[key]={g,perf}}
+/* Điểm KPI theo Excel */
+function pRecv(ct,tt){if(!ct)return{pts:W_RECV,pct:null};const p=tt/ct;let f;if(p>=.5)f=(ct>=3&&tt<2)?.5:1;else if(p>=.3)f=.5;else f=p;return{pts:f*W_RECV,pct:p*100}}
+function pLink(ct,tt){if(!ct)return{pts:W_LINK,pct:null};const p=tt/ct;return{pts:Math.min(1,p)*W_LINK,pct:p*100}}
+function pCV(ct,tt){if(!ct)return{pts:W_CV,pct:null};const p=tt/ct;let f;if(p>=.7)f=1;else if(p>=.6)f=.8;else if(p>=.5)f=.5;else if(p>=.4)f=.5;else f=p;return{pts:f*W_CV,pct:p*100}}
+function kpiRow(u,ym){
+ const mi=monthInfo(ym),b=bsaBase(u,ym),el=elapsedDays(mi,mi.asOf),p=el/mi.D;
+ const KI=['BM','Sale','Dao'],BI=['Sale','Dao'];
+ const hAt=(ids,pp)=>ids.reduce((a,id)=>a+Math.round(b.g[id].fin*pp),0);
+ const kpiShort=KI.reduce((a,id)=>a+b.g[id].short,0),baseShort=BI.reduce((a,id)=>a+b.g[id].short,0);
+ const kpiHired=hAt(KI,p),baseHired=hAt(BI,p),curShort=Math.max(0,baseShort-baseHired);
+ const weeks=mi.weeks.map(w=>{
+  const sEl=Math.max(0,Math.min(mi.D,daysBetween(mi.first,w.start)));
+  let st='future',f=0,idx=-1;
+  if(mi.asOf){if(mi.asOf>w.end){st='done';f=1}else if(mi.asOf>=w.start){st='now';idx=daysBetween(w.start,mi.asOf);f=(idx+1)/7}}
+  const thieu=st==='future'?curShort:Math.max(0,baseShort-hAt(BI,sEl/mi.D));
+  const target=thieu*LINK_X,rr=rng(`lw|${u.id}|${ym}|${w.i}`),rate=b.perf.link*(.85+.3*rr());
+  const done=st==='future'?0:Math.round(target*rate*f);
+  return{...w,st,f,idx,left:st==='now'?7-idx:0,thieu,target,done,est:st==='future',pct:target?done/target*100:100}});
+ const started=weeks.filter(w=>!w.est),lt=started.reduce((a,w)=>a+w.target,0),ld=started.reduce((a,w)=>a+w.done,0);
+ const link={target:lt,done:ld,pct:lt?ld/lt*100:null,estFuture:weeks.filter(w=>w.est).reduce((a,w)=>a+w.target,0)};
+ const cvT=baseShort*CV_X,cvD=Math.round(cvT*b.perf.cv*p),cv={target:cvT,done:cvD,pct:cvT?cvD/cvT*100:null};
+ const recv={target:kpiShort,done:kpiHired,pct:kpiShort?kpiHired/kpiShort*100:null};
+ const pr=pRecv(recv.target,recv.done),pl=pLink(link.target,link.done),pc=pCV(cv.target,cv.done);
+ const pts={recv:pr.pts,link:pl.pts,cv:pc.pts,total:pr.pts+pl.pts+pc.pts};
+ const groups=GROUPS.map(G=>{const g=b.g[G.id],h=Math.round(g.fin*p);return{...G,db:g.db,lv:g.lv,short:g.short,exc:g.exc,hired:h,now:Math.max(0,g.short-h)}});
+ return{u,ym,mi,el,p,weeks,link,cv,recv,pts,kpiShort,baseShort,kpiHired,baseHired,curShort,groups,thieuNow:Math.max(0,kpiShort-kpiHired)}}
+const needTo=(ct,tt,th)=>Math.max(0,Math.ceil(ct*th-1e-9)-tt);
+/* Gợi ý hành động tiếp theo */
+function actions(r){
+ const mi=r.mi,out=[];
+ if(!mi.asOf)return[{lvl:'ok',t:'Tháng này chưa bắt đầu — chưa có kế hoạch.'}];
+ const dLeft=mi.D-r.el;
+ if(mi.past){
+  out.push({lvl:r.pts.total>=6?'ok':'mid',t:`Tháng đã chốt: KPI ${fmt(r.pts.total,1)}/8 điểm`,s:`Link ${fmt(r.link.pct,0)}% · CV ${fmt(r.cv.pct,0)}% · Tiếp nhận ${fmt(r.recv.pct,0)}%`});
+  return out}
+ const wn=r.weeks.find(w=>w.st==='now');
+ if(wn){
+  if(wn.target===0)out.push({lvl:'ok',t:`Tuần ${wn.i+1} không có chỉ tiêu link`,s:'Chi nhánh không thiếu nhân sự thuộc phạm vi tính link.'});
+  else{const rem=Math.max(0,wn.target-wn.done);
+   if(!rem)out.push({lvl:'ok',t:`Đã đủ link Tuần ${wn.i+1}: ${wn.done}/${wn.target}`,s:'Duy trì nhịp đăng, ưu tiên link chất lượng.'});
+   else out.push({lvl:wn.pct<wn.f*100*.8?'hi':'mid',t:`Đăng thêm ${rem} link trong Tuần ${wn.i+1}`,s:`Còn ${wn.left} ngày ≈ ${Math.ceil(rem/wn.left)} link/ngày · đã đăng ${wn.done}/${wn.target}`})}}
+ const back=r.weeks.filter(w=>w.st==='done').reduce((a,w)=>a+Math.max(0,w.target-w.done),0);
+ if(back>0)out.push({lvl:'hi',t:`Bù ${back} link còn thiếu của tuần trước`,s:'Tuần đã khép nhưng vẫn tính vào chỉ tiêu cả tháng (điểm bài đăng tính theo tháng).'});
+ if(r.cv.target>0){const n70=needTo(r.cv.target,r.cv.done,.7);
+  if(!n70)out.push({lvl:'ok',t:`CV đã đạt mốc 70% (${r.cv.done}/${r.cv.target})`,s:'Đang đạt 100% điểm hồ sơ ứng viên.'});
+  else out.push({lvl:r.cv.pct<r.p*70*.8?'hi':'mid',t:`Cần thêm ${n70} CV để đạt mốc 70%`,s:`Hiện ${r.cv.done}/${r.cv.target} · còn ${dLeft} ngày ≈ ${Math.ceil(n70/Math.max(1,dLeft)*10)/10} CV/ngày`})}
+ if(r.kpiShort>0){const n50=Math.max(needTo(r.kpiShort,r.kpiHired,.5),r.kpiShort>=3?Math.max(0,2-r.kpiHired):0);
+  if(!n50)out.push({lvl:'ok',t:`Tiếp nhận đã đạt mốc 50% (${r.kpiHired}/${r.kpiShort})`,s:'Đang đạt 100% điểm tiếp nhận.'});
+  else out.push({lvl:'mid',t:`Cần tiếp nhận thêm ${n50} nhân sự để đạt 100% điểm`,s:`Hiện ${r.kpiHired}/${r.kpiShort} · còn thiếu ${r.thieuNow} nhân sự`})}
+ const top=r.groups.filter(g=>g.kpi&&g.now>0).sort((a,b)=>b.now-a.now)[0];
+ if(top)out.push({lvl:'mid',t:`Ưu tiên tuyển nhóm ${top.n}: còn thiếu ${top.now}`,s:'Tập trung đăng link và sàng lọc CV cho nhóm này trước.'});
+ return out}
+const UPDATED='06:00 '+dmy(TODAY);
+const PACE={ok:['good','● Đúng tiến độ'],slow:['warn','▲ Hơi chậm'],late:['bad','■ Chậm'],na:['neutral','Chưa có chỉ tiêu']};
+/* Tiến độ = đã làm so với mức cần có tính đến hôm nay (link: 100% chỉ tiêu theo ngày; tiếp nhận: mốc 50%; CV: mốc 70%) */
+function pace(r){
+ const mi=r.mi;if(!mi.asOf||mi.past||r.p<=0)return null;
+ const mk=(done,exp)=>{if(exp<1)return{st:exp>0||done>0?'ok':'na',done,exp};const q=done/exp;return{st:q>=.95?'ok':q>=.75?'slow':'late',done,exp,q}};
+ let expL=0;r.weeks.forEach(w=>{if(w.st==='done')expL+=w.target;else if(w.st==='now')expL+=w.target*w.f});
+ return{recv:mk(r.recv.done,r.recv.target*.5*r.p),link:mk(r.link.done,expL),cv:mk(r.cv.done,r.cv.target*.7*r.p)}}
+function projPts(r){const pc=pace(r);if(!pc)return null;const q=pc.link.exp>=1?Math.min(1,pc.link.done/pc.link.exp):1;return pRecv(r.recv.target,Math.round(r.recv.done/r.p)).pts+pCV(r.cv.target,Math.round(r.cv.done/r.p)).pts+q*W_LINK}
+function light(r){const mi=r.mi;if(!mi.asOf)return['neutral','Chưa bắt đầu'];
+ if(mi.past){const t=r.pts.total;return t>=6?['good','● Tốt']:t>=4?['warn','▲ Cần theo dõi']:['bad','■ Thấp']}
+ const pc=pace(r),st=[pc.link.st,pc.cv.st,pc.recv.st];
+ return st.includes('late')?['bad','■ Chậm']:st.includes('slow')?['warn','▲ Cần theo dõi']:['good','● Đúng tiến độ']}
+function todayLine(r){
+ const mi=r.mi;if(!mi.asOf||mi.past)return'';
+ const wn=r.weeks.find(w=>w.st==='now'),it=[],dLeft=Math.max(1,mi.D-r.el);
+ if(wn&&wn.target>0){const rem=Math.max(0,wn.target-wn.done);if(rem)it.push(`<b>Đăng khoảng ${Math.ceil(rem/wn.left)} link/ngày</b> — còn thiếu ${rem} link của Tuần ${wn.i+1}, còn ${wn.left} ngày`)}
+ const back=r.weeks.filter(w=>w.st==='done').reduce((a,w)=>a+Math.max(0,w.target-w.done),0);if(back>0)it.push(`<b>Bù ${back} link</b> còn thiếu của tuần trước`);
+ if(r.cv.target>0){const n=needTo(r.cv.target,r.cv.done,.7);if(n)it.push(`<b>Hoàn thành thêm ${n} CV</b> trong ${dLeft} ngày còn lại để đạt mốc 70%`)}
+ if(r.kpiShort>0){const n=Math.max(needTo(r.kpiShort,r.kpiHired,.5),r.kpiShort>=3?Math.max(0,2-r.kpiHired):0);if(n)it.push(`<b>Tiếp nhận thêm ${n} nhân sự</b> để đạt mốc 50% (hiện thiếu ${r.thieuNow})`)}
+ const L=light(r);
+ if(!it.length)return`<div class="today okk"><div><h3>VIỆC CẦN LÀM HÔM NAY · ${dmy(mi.asOf)}</h3><div style="font-size:12.5px">Không có việc gấp — chi nhánh đang đạt các chỉ tiêu tính đến hôm nay. Duy trì nhịp đăng link.</div></div><span class="chip ${L[0]}" style="margin-left:auto">${L[1]}</span></div>`;
+ return`<div class="today"><div style="flex:1"><h3>VIỆC CẦN LÀM HÔM NAY · ${dmy(mi.asOf)}</h3><ul>${it.slice(0,3).map(x=>`<li>${x}</li>`).join('')}</ul></div><span class="chip ${L[0]}">${L[1]}</span></div>`}
+const quick=r=>{const a=actions(r).filter(x=>x.lvl!=='ok');return a.length?a.slice(0,2).map(x=>x.t).join(' · '):'<span class="chip good">Đang đạt</span>'};
+const wkStatus=w=>w.est?{c:'neutral',t:'Chưa đến'}:(w.target===0||w.done>=w.target)?{c:'good',t:'Hoàn thành'}:w.st==='now'?(w.pct<w.f*100*.8?{c:'warn',t:'Chậm tiến độ'}:{c:'info',t:'Đang thực hiện'}):{c:'bad',t:'Chưa hoàn thành'};
+const monthStatus=(l,past)=>(!l.target||l.done>=l.target)?{c:'good',t:'Hoàn thành'}:past?{c:'bad',t:'Chưa hoàn thành'}:{c:'info',t:'Đang thực hiện'};
+const ptCls=(p,w)=>p>=w*.99?'g':p>=w*.5?'a':'r';
+const barCol=p=>p==null||p>=100?'#00998A':p>=60?'#D99117':'#E8625E';
+
+function kpiRows(){
+ const t=S.t3,k=S.t3k;let us=UNITS.filter(u=>!u.noKpi);
+ us=t.role==='bsa'?us.filter(u=>u.id===t.unit):us.filter(u=>(!k.region||u.region===k.region)&&(!k.unit||u.id===k.unit)&&(!k.rec||u.rec===k.rec));
+ let rows=us.map(u=>kpiRow(u,t.kym));
+ if(t.role==='cvtd'&&k.status!=='all')rows=rows.filter(r=>k.status==='bad'?(r.link.target>0&&r.link.done<r.link.target):(!r.link.target||r.link.done>=r.link.target));
+ const rk=r=>({bad:0,warn:1,good:2,neutral:3}[light(r)[0]]);return rows.sort((a,b)=>rk(a)-rk(b)||(a.link.pct??999)-(b.link.pct??999))}
+
+/* ---- Thành phần hiển thị ---- */
+function critRow(name,sub,W,res,o,tick,tickTxt,pc){
+ const pct=res.pct,col=barCol(pct==null?100:(o.name==='link'?pct:pct/tick*100));
+ return`<div class="crit"><div class="ch"><div><b>${name}</b><span class="mini"> · ${W} điểm · ${sub}</span></div><div class="pt ${ptCls(res.pts,W)}">${fmt(res.pts,1)}<small>/${W}</small></div></div>
+ <div class="cbar"><div class="tr"><i style="width:${Math.min(100,pct||0)}%;background:${col}"></i><s style="left:${tick}%" title="Mốc ${tickTxt}"></s></div><span><b>${fmt(o.done)}</b> / ${fmt(o.target)}<em>${pct==null?'Không phát sinh':fmt(pct,0)+'%'}</em></span></div>
+ <div class="pace"><span class="chip ${pc?PACE[pc.st][0]:'neutral'}">${pc?PACE[pc.st][1]:'Đã chốt'}</span>${pc&&pc.exp>=1?`<span>Tính đến hôm nay cần ≥ <b>${fmt(Math.ceil(pc.exp),0)}</b>, đang có <b>${fmt(pc.done)}</b></span>`:`<span>Mốc điểm tối đa: ${tickTxt} (vạch tím)</span>`}</div></div>`}
+function planPanel(r){
+ if(!r.mi.asOf)return'<div class="empty">Tháng này chưa bắt đầu — chưa có số liệu.</div>';
+ const acts=actions(r),pc=pace(r),pj=projPts(r),lv={hi:['bad','Ưu tiên cao'],mid:['info','Cần làm'],ok:['good','Đã đạt']};
+ return`<div class="split3"><div>
+  <div class="kpitot"><div><div class="mini">Điểm KPI đã đạt đến hôm nay · tháng ${ymLabel(r.ym).slice(1)}</div><b>${fmt(r.pts.total,1)}</b> <span class="mini">/ ${W_RECV+W_LINK+W_CV} điểm</span></div><div class="mb" style="flex:1;height:9px"><i style="width:${r.pts.total/(W_RECV+W_LINK+W_CV)*100}%;background:#3E4095"></i></div>${pj!=null?`<div class="mini" style="text-align:right;min-width:128px">Nếu giữ nhịp hiện tại<br>cuối tháng ≈ <b style="color:var(--navy);font-size:14px">${fmt(pj,1)}</b> / 8</div>`:''}</div>
+  ${critRow('Tiếp nhận nhân sự','chỉ tiêu = thiếu đầu tháng',W_RECV,{pts:r.pts.recv,pct:r.recv.pct},{done:r.recv.done,target:r.recv.target,name:'recv'},50,'≥ 50% chỉ tiêu',pc&&pc.recv)}
+  ${critRow('Số lượng bài đăng (link)','chỉ tiêu = tổng link các tuần',W_LINK,{pts:r.pts.link,pct:r.link.pct},{done:r.link.done,target:r.link.target,name:'link'},100,'100% chỉ tiêu tháng',pc&&pc.link)}
+  ${critRow('Số lượng hồ sơ ứng viên (CV)','chỉ tiêu = thiếu đầu tháng × '+CV_X,W_CV,{pts:r.pts.cv,pct:r.cv.pct},{done:r.cv.done,target:r.cv.target,name:'cv'},70,'≥ 70% chỉ tiêu',pc&&pc.cv)}
+ </div><div><div class="charttitle" style="margin-bottom:2px">Việc cần làm tiếp theo <span class="mini">tính đến ${dmy(r.mi.asOf)}</span></div>${acts.map(a=>`<div class="act"><span class="chip ${lv[a.lvl][0]}">${lv[a.lvl][1]}</span><div><span class="tt2">${a.t}</span>${a.s?`<small>${a.s}</small>`:''}</div></div>`).join('')}</div></div>`}
+function weekCards(r){
+ const mi=r.mi,cards=r.weeks.map(w=>{const s=wkStatus(w);
+  if(w.est)return`<div class="wkc fut"><div class="wh"><span>Tuần ${w.i+1}<small>${dmy(w.start).slice(0,5)}–${dmy(w.end).slice(0,5)}</small></span><span class="chip neutral">Chưa đến</span></div><div class="wn"><b>≈ ${w.target}</b><span>link dự kiến</span></div><div class="wf">Dự kiến = thiếu hiện tại <b>${w.thieu}</b> × ${LINK_X}. Chốt chính thức đầu tuần.</div></div>`;
+  return`<div class="wkc ${w.st==='now'?'cur':''}"><div class="wh"><span>Tuần ${w.i+1}${w.st==='now'?' · hiện tại':''}<small>${dmy(w.start).slice(0,5)}–${dmy(w.end).slice(0,5)}</small></span><span class="chip ${s.c}">${s.t}</span></div><div class="wn"><b>${w.done}</b><span>/ ${w.target} link</span></div><div class="mb"><i style="width:${Math.min(100,w.pct)}%;background:${barCol(w.target?w.pct:100)}"></i></div><div class="wf">Thiếu đầu tuần <b>${w.thieu}</b> × ${LINK_X} = <b>${w.target}</b>${w.st==='now'&&w.target>w.done?`<br><b style="color:var(--bad)">Cần thêm ${w.target-w.done}</b> · còn ${w.left} ngày`:''}</div></div>`}).join('');
+ const ms=monthStatus(r.link,mi.past);
+ return`<div class="wkgrid">${cards}<div class="wkc tot"><div class="wh"><span>Cả tháng<small>${ymLabel(r.ym).slice(1)}</small></span><span class="chip ${ms.c}">${ms.t}</span></div><div class="wn"><b>${r.link.done}</b><span>/ ${r.link.target} link</span></div><div class="mb"><i style="width:${Math.min(100,r.link.pct||0)}%;background:${barCol(r.link.pct)}"></i></div><div class="wf">${r.link.pct==null?'Không phát sinh chỉ tiêu':fmt(r.link.pct,0)+'% chỉ tiêu đã chốt'}${r.link.estFuture&&!mi.past?`<br>Dự kiến thêm ≈ <b>${r.link.estFuture}</b> link`:''}</div></div></div>`}
+function posTable(r){
+ return`<div class="tablewrap"><table class="exp"><caption hidden>Nhu cầu nhân sự theo nhóm vị trí · ${r.u.name}</caption><thead><tr><th>Nhóm vị trí</th><th class="num">Định biên</th><th class="num">Làm việc đầu tháng</th><th class="num">Cần tuyển</th><th class="num">Thừa</th><th class="num">Tuyển mới trong tháng</th><th class="num">Thiếu hiện tại</th><th>Tính vào</th></tr></thead><tbody>${r.groups.map(g=>`<tr><td><b>${g.n}</b></td><td class="num">${g.db}</td><td class="num">${g.lv}</td><td class="num">${g.short||'–'}</td><td class="num">${g.exc||'–'}</td><td class="num">${g.hired}</td><td class="num">${g.now?`<b style="color:var(--bad)">${g.now}</b>`:'0'}</td><td>${g.kpi?'<span class="chip info">KPI tiếp nhận</span> ':''}${g.base?'<span class="chip good">Link & CV</span>':''}${!g.kpi?'<span class="chip neutral">Không tính KPI</span>':''}</td></tr>`).join('')}</tbody></table></div><div class="footnote">Cần tuyển = Định biên − Làm việc (không âm). Link & CV chỉ tính trên Sale + Đào tạo (trừ BM, BSA, ANKT, tạp vụ).</div>`}
+function linkTable(rows,all=rows){
+ const mi=rows[0].mi,cvtd=S.t3.role==='cvtd';
+ const wh=mi.weeks.map(w=>`<th class="num">Tuần ${w.i+1}${mi.asOf&&mi.asOf>=w.start&&mi.asOf<=w.end?' ●':''}<small style="display:block;font-weight:500">${dmy(w.start).slice(0,5)}–${dmy(w.end).slice(0,5)}</small></th>`).join('');
+ const wcell=w=>{const s=wkStatus(w);if(w.est)return`<td class="num wk fut" title="Dự kiến: thiếu hiện tại ${w.thieu} × ${LINK_X}. Chốt đầu tuần."><span class="na">≈ ${w.target}</span><small>Chưa đến</small></td>`;return`<td class="num wk ${w.st==='now'?'cur':''}" title="Thiếu đầu tuần ${w.thieu} · Chỉ tiêu ${w.thieu}×${LINK_X}=${w.target}"><b>${w.done}</b> / ${w.target}<div class="mb"><i style="width:${Math.min(100,w.pct)}%;background:${barCol(w.target?w.pct:100)}"></i></div><small><span class="chip ${s.c}">${s.t}</span></small></td>`};
+ const body=rows.map(r=>{const ms=monthStatus(r.link,mi.past);const L=light(r);return`<tr${cvtd?` class="clickrow" data-action="kpi" data-unit="${r.u.id}"`:''}><td><b>${r.u.name}</b></td><td><span class="chip ${L[0]}">${L[1]}</span></td><td>${REG_NAME[r.u.region]}</td><td>${RECRUITERS[r.u.rec]}</td><td>${r.u.bsa}</td><td class="num">${r.baseShort}</td><td class="num">${r.baseHired}</td><td class="num">${r.curShort}</td>${r.weeks.map(wcell).join('')}<td class="num wk"><b>${r.link.done}</b> / ${r.link.target}<div class="mb"><i style="width:${Math.min(100,r.link.pct||0)}%;background:${barCol(r.link.pct)}"></i></div><small>${r.link.pct==null?'—':fmt(r.link.pct,0)+'%'} <span class="chip ${ms.c}">${ms.t}</span></small></td></tr>`}).join('');
+ const sum=f=>all.reduce((a,r)=>a+f(r),0),wt=i=>all.reduce((a,r)=>({t:a.t+(r.weeks[i].est?0:r.weeks[i].target),d:a.d+r.weeks[i].done}),{t:0,d:0}),lt=sum(r=>r.link.target),ld=sum(r=>r.link.done);
+ const foot=cvtd?`<tfoot><tr><td colspan="5">Tổng cộng (${all.length} chi nhánh)</td><td class="num">${sum(r=>r.baseShort)}</td><td class="num">${sum(r=>r.baseHired)}</td><td class="num">${sum(r=>r.curShort)}</td>${mi.weeks.map((w,i)=>{const x=wt(i);return`<td class="num">${x.t||x.d?`${x.d} / ${x.t}`:'–'}</td>`}).join('')}<td class="num">${ld} / ${lt}<br><small>${lt?fmt(ld/lt*100,0)+'%':'—'}</small></td></tr></tfoot>`:'';
+ return`<div class="tablewrap stkc"><table class="exp"><caption hidden>Báo cáo chỉ tiêu link đăng tuyển</caption><thead><tr><th>Chi nhánh</th><th>Tình trạng</th><th>Vùng</th><th>CVTD</th><th>BSA</th><th class="num">Số thiếu đầu tháng</th><th class="num">Tuyển mới trong tháng</th><th class="num">Thiếu hiện tại</th>${wh}<th class="num">Cả tháng</th></tr></thead><tbody>${body}</tbody>${foot}</table></div><div class="footnote">Chỉ tiêu link mỗi tuần = <b>Thiếu đầu tuần × ${LINK_X}</b>; chỉ tiêu cả tháng = tổng các tuần đã bắt đầu. Thiếu đầu tuần được cập nhật/điều chỉnh tại <b>Báo cáo chỉ tiêu link đăng tuyển</b> (phân hệ Báo cáo). ● = tuần hiện tại. Bấm vào một dòng để xem kế hoạch chi tiết của chi nhánh.</div>`}
+const PAGE=15;
+function pageRows(rows){const pages=Math.max(1,Math.ceil(rows.length/PAGE)),p=Math.min(S.t3k.page||0,pages-1);
+ const pager=pages>1?`<div class="pager"><span>${p*PAGE+1}–${Math.min(rows.length,(p+1)*PAGE)} / ${rows.length} chi nhánh</span>${range(0,pages-1).map(i=>`<button class="${i===p?'on':''}" data-action="page" data-p="${i}" aria-label="Trang ${i+1}">${i+1}</button>`).join('')}</div>`:`<div class="pager"><span>${rows.length} chi nhánh</span></div>`;
+ return{rows:rows.slice(p*PAGE,(p+1)*PAGE),pager}}
+function linkCompact(rows,all){
+ const mi=rows[0].mi,sum=f=>all.reduce((a,r)=>a+f(r),0);
+ const bar=(d,t,p)=>`<b>${d}</b> / ${t}<div class="mb"><i style="width:${Math.min(100,p)}%;background:${barCol(t?p:100)}"></i></div>`;
+ const body=rows.map(r=>{const wn=r.weeks.find(w=>w.st==='now'),L=light(r);
+  return`<tr class="clickrow" data-action="kpi" data-unit="${r.u.id}"><td><b>${r.u.name}</b> ›</td><td><span class="chip ${L[0]}">${L[1]}</span></td><td>${REG_NAME[r.u.region]}</td><td>${RECRUITERS[r.u.rec]}</td><td>${r.u.bsa}</td><td class="num">${r.curShort}</td><td class="num wk">${wn?bar(wn.done,wn.target,wn.pct):'<span class="na">—</span>'}</td><td class="num wk">${bar(r.link.done,r.link.target,r.link.pct||0)}<small>${r.link.pct==null?'—':fmt(r.link.pct,0)+'%'}</small></td><td style="white-space:normal;font-size:11px;min-width:200px;max-width:260px">${mi.asOf?quick(r):'—'}</td></tr>`}).join('');
+ const wa=all.map(r=>r.weeks.find(w=>w.st==='now')).filter(Boolean),wd=wa.reduce((a,w)=>a+w.done,0),wt=wa.reduce((a,w)=>a+w.target,0),lt=sum(r=>r.link.target),ld=sum(r=>r.link.done);
+ return`<div class="tablewrap stkc"><table class="exp"><caption hidden>Báo cáo chỉ tiêu link đăng tuyển (gọn)</caption><thead><tr><th>Chi nhánh</th><th>Tình trạng</th><th>Vùng</th><th>CVTD</th><th>BSA</th><th class="num">Thiếu hiện tại</th><th class="num">Link tuần này</th><th class="num">Link cả tháng</th><th>Việc cần làm</th></tr></thead><tbody>${body}</tbody><tfoot><tr><td colspan="5">Tổng cộng (${all.length} chi nhánh)</td><td class="num">${sum(r=>r.curShort)}</td><td class="num">${wd} / ${wt}</td><td class="num">${ld} / ${lt}<br><small>${lt?fmt(ld/lt*100,0)+'%':'—'}</small></td><td></td></tr></tfoot></table></div><div class="footnote">Chỉ tiêu link mỗi tuần = <b>Thiếu đầu tuần × ${LINK_X}</b>. Sắp xếp: chi nhánh chậm nhất lên đầu. Chuyển sang <b>Chi tiết theo tuần</b> để xem từng tuần; bấm một dòng để xem kế hoạch chi nhánh.</div>`}
+function kpiTable(rows,all=rows){
+ const cvtd=S.t3.role==='cvtd',cell=(res,o,W)=>`<td class="num"><b>${fmt(o.done)}</b> / ${fmt(o.target)} <span class="na">· ${res.pct==null?'N/A':fmt(res.pct,0)+'%'}</span><div class="mb"><i style="width:${Math.min(100,res.pct||0)}%;background:${barCol(res.pct)}"></i></div><small>Điểm <b class="pt ${ptCls(res.pts,W)}" style="font-size:12px">${fmt(res.pts,1)}</b>/${W}</small></td>`;
+ const body=rows.map(r=>{const L=light(r);return`<tr class="clickrow" data-action="kpi" data-unit="${r.u.id}"><td><b>${r.u.name}</b> ›</td><td><span class="chip ${L[0]}">${L[1]}</span></td><td>${REG_NAME[r.u.region]}</td><td class="num">${r.groups.filter(g=>g.kpi).reduce((a,g)=>a+g.db,0)}</td><td class="num">${r.kpiShort}</td>${cell({pct:r.recv.pct,pts:r.pts.recv},r.recv,W_RECV)}${cell({pct:r.link.pct,pts:r.pts.link},r.link,W_LINK)}${cell({pct:r.cv.pct,pts:r.pts.cv},r.cv,W_CV)}<td class="num"><b style="font-size:14px;color:var(--navy)">${fmt(r.pts.total,1)}</b> / ${W_RECV+W_LINK+W_CV}<div class="mb"><i style="width:${r.pts.total/(W_RECV+W_LINK+W_CV)*100}%;background:#3E4095"></i></div></td><td style="max-width:260px;white-space:normal;font-size:11px">${r.mi.asOf?quick(r):'—'}</td></tr>`}).join('');
+ const sum=f=>all.reduce((a,r)=>a+f(r),0),n=all.length||1;
+ const foot=cvtd?`<tfoot><tr><td colspan="3">Tổng / trung bình (${all.length} chi nhánh)</td><td class="num">${sum(r=>r.groups.filter(g=>g.kpi).reduce((a,g)=>a+g.db,0))}</td><td class="num">${sum(r=>r.kpiShort)}</td><td class="num">${sum(r=>r.recv.done)} / ${sum(r=>r.recv.target)}</td><td class="num">${sum(r=>r.link.done)} / ${sum(r=>r.link.target)}</td><td class="num">${sum(r=>r.cv.done)} / ${sum(r=>r.cv.target)}</td><td class="num">${fmt(sum(r=>r.pts.total)/n,1)} / ${W_RECV+W_LINK+W_CV}</td><td></td></tr></tfoot>`:'';
+ return`<div class="tablewrap stkc"><table class="exp"><caption hidden>Báo cáo KPI tuyển dụng của BSA chi nhánh</caption><thead><tr><th>Chi nhánh</th><th>Tình trạng</th><th>Vùng</th><th class="num">Định biên tính KPI</th><th class="num">Thiếu đầu tháng tính KPI</th><th class="num">Tiếp nhận nhân sự (3đ)</th><th class="num">Bài đăng tuyển dụng (2đ)</th><th class="num">Hồ sơ ứng viên (3đ)</th><th class="num">KPI đạt</th><th>Việc cần làm</th></tr></thead><tbody>${body}</tbody>${foot}</table></div><div class="footnote">Bấm vào một chi nhánh để xem điểm chi tiết, kế hoạch tuần và nhóm vị trí còn thiếu. Điểm: Tiếp nhận ≥50% → 100%; 30–&lt;50% → 50%; &lt;30% → %HT. Link: điểm = %HT (tối đa 100%). CV: ≥70% → 100%; 60–&lt;70% → 80%; 40–&lt;60% → 50%; &lt;40% → %HT.</div>`}
+function viewKPI(){
+ const t=S.t3,mi=monthInfo(t.kym),rows=kpiRows(),bsa=t.role==='bsa';
+ const wn=mi.weeks.findIndex(w=>mi.asOf&&mi.asOf>=w.start&&mi.asOf<=w.end);
+ const bar=`<div class="asof"><span><b>Tháng ${ymLabel(t.kym).slice(1)}</b> · ${mi.asOf?(mi.past?'Số liệu đã chốt':'Số liệu đến '+dmy(mi.asOf)):'Tháng chưa bắt đầu'}${wn>=0?` · <b>Tuần ${wn+1}/4</b> (${dmy(mi.weeks[wn].start).slice(0,5)}–${dmy(mi.weeks[wn].end).slice(0,5)})`:''}</span><span class="mini">Cập nhật lúc ${UPDATED} · Nguồn: Báo cáo chỉ tiêu link đăng tuyển (phân hệ Báo cáo) · ${bsa?'Phân quyền: chỉ xem '+UNIT_BY_ID[t.unit].name:'Phân quyền CVTD: xem toàn bộ vùng & chi nhánh'}</span></div>`;
+ if(!rows.length)return bar+'<div class="empty">Không có chi nhánh nào phù hợp bộ lọc.</div>';
+ if(bsa){const r=rows[0];
+  return`${bar}${todayLine(r)}<section class="section"><div class="sectitle"><h2>01 · KẾ HOẠCH THÁNG & VIỆC CẦN LÀM · ${r.u.name.toUpperCase()}</h2><small>BSA ${r.u.bsa} · CVTD ${RECRUITERS[r.u.rec]}</small></div><div class="secbody">${planPanel(r)}</div></section>
+  <section class="section"><div class="sectitle"><h2>02 · CHỈ TIÊU LINK ĐĂNG TUYỂN THEO TUẦN</h2><small>Chỉ tiêu tuần = thiếu đầu tuần × ${LINK_X}</small></div><div class="secbody">${weekCards(r)}<div class="footnote">Chi nhánh cần hoàn thành đủ link mỗi tuần; tuần chưa đến chỉ là số dự kiến, chốt lại vào đầu tuần theo số thiếu thực tế.</div></div></section>
+  <section class="section"><div class="sectitle"><h2>03 · NHU CẦU NHÂN SỰ THEO NHÓM VỊ TRÍ</h2><small>Biết thiếu ở đâu để đăng link đúng vị trí</small></div><div class="secbody">${posTable(r)}</div></section>
+  <section class="section"><div class="sectitle"><h2>04 · BÁO CÁO CHỈ TIÊU LINK ĐĂNG TUYỂN</h2><small>Theo tuần & cả tháng</small></div><div class="secbody">${linkTable(rows)}</div></section>
+  <section class="section"><div class="sectitle"><h2>05 · BÁO CÁO KPI TUYỂN DỤNG CỦA BSA</h2><small>Tiếp nhận · Bài đăng · Hồ sơ ứng viên</small></div><div class="secbody">${kpiTable(rows)}</div></section>`}
+ /* CVTD: tổng quan toàn vùng */
+ const pg=pageRows(rows);
+ const sum=f=>rows.reduce((a,r)=>a+f(r),0),lt=sum(r=>r.link.target),ld=sum(r=>r.link.done);
+ const wkNow=rows.filter(r=>r.weeks.find(w=>w.st==='now')),okNow=wkNow.filter(r=>{const w=r.weeks.find(x=>x.st==='now');return!w.target||w.done>=w.target}).length;
+ const bad=rows.filter(r=>r.mi.asOf&&['bad','warn'].includes(light(r)[0])),lc=c=>rows.filter(r=>light(r)[0]===c).length;
+ const avg=sum(r=>r.pts.total)/rows.length;
+ const c1=kpi('t-aqua','brief','Chi nhánh trong phạm vi',`<div class="value">${rows.length}<small>chi nhánh</small></div><div class="meta"><span class="chip good">● ${lc('good')} đúng</span> <span class="chip warn">▲ ${lc('warn')} theo dõi</span> <span class="chip bad">■ ${lc('bad')} chậm</span></div>`);
+ const c2=kpi('t-navy','file','Link đăng tuyển (tháng)',`<div class="value">${fmt(ld)}<small>/ ${fmt(lt)}</small></div><div class="row2"><span class="meta">${lt?fmt(ld/lt*100,0)+'% chỉ tiêu đã chốt':'—'}</span></div><div class="minibar"><i style="width:${Math.min(100,lt?ld/lt*100:0)}%"></i></div>`);
+ const c3=kpi(okNow===wkNow.length?'t-teal':'t-amber','target','Đủ link tuần này',`<div class="value">${okNow}<small>/ ${wkNow.length} chi nhánh</small></div><div class="meta">${wkNow.length-okNow} chi nhánh chưa đủ link tuần hiện tại</div>`);
+ const c4=kpi(avg>=6?'t-teal':avg>=4?'t-amber':'t-coral','check','KPI BSA trung bình',`<div class="value">${fmt(avg,1)}<small>/ 8 điểm</small></div><div class="meta">Tạm tính theo số liệu đến hôm nay</div>`);
+ const att=bad.slice(0,8).map(r=>{const L=light(r);return`<div class="act" style="cursor:pointer" data-action="kpi" data-unit="${r.u.id}"><span class="chip ${L[0]}">${L[1]}</span><div><span class="tt2">${r.u.name}</span> <span class="mini">· ${REG_NAME[r.u.region]} · CVTD ${RECRUITERS[r.u.rec]} · BSA ${r.u.bsa}</span><small>${quick(r)} · KPI ${fmt(r.pts.total,1)}/8</small></div></div>`}).join('');
+ return`${bar}<div class="grid k4" style="margin-bottom:12px">${c1}${c2}${c3}${c4}</div>
+ <section class="section"><div class="sectitle"><h2>01 · CHI NHÁNH CẦN CHÚ Ý TRƯỚC</h2><small>Chậm hoặc cần theo dõi so với tiến độ hôm nay · tối đa 8 chi nhánh · bấm để xem chi tiết</small></div><div class="secbody">${att||'<div class="empty">Tất cả chi nhánh trong phạm vi đang đúng tiến độ.</div>'}</div></section>
+ <section class="section"><div class="sectitle"><h2>02 · BÁO CÁO CHỈ TIÊU LINK ĐĂNG TUYỂN</h2><small>Sắp xếp: chi nhánh hoàn thành thấp nhất lên đầu</small></div><div class="secbody"><div style="margin-bottom:8px">${seg('t3k.wide',[{v:'no',t:'Gọn'},{v:'yes',t:'Chi tiết theo tuần'}],S.t3k.wide)}</div>${S.t3k.wide==='yes'?linkTable(pg.rows,rows):linkCompact(pg.rows,rows)}${pg.pager}</div></section>
+ <section class="section"><div class="sectitle"><h2>03 · BÁO CÁO KPI TUYỂN DỤNG CỦA BSA CHI NHÁNH</h2><small>Bấm vào dòng để xem chi tiết</small></div><div class="secbody">${kpiTable(pg.rows,rows)}${pg.pager}</div></section>`}
+function dailyBanner(){
+ const t=S.t3;if(t.role!=='bsa'||UNIT_BY_ID[t.unit].noKpi)return'';
+ const r=kpiRow(UNIT_BY_ID[t.unit],curYm),wn=r.weeks.find(w=>w.st==='now'),rem=wn?Math.max(0,wn.target-wn.done):0;
+ return`<div class="kpitot" style="cursor:pointer;margin-bottom:12px" data-action="set" data-path="t3.sub" data-val="kpi"><div><div class="mini">Điểm KPI BSA đến hôm nay · tháng ${ymLabel(curYm).slice(1)}</div><b>${fmt(r.pts.total,1)}</b> <span class="mini">/ 8 điểm</span></div><div style="flex:1;font-size:12px;line-height:1.6">${wn?(rem?`<b style="color:var(--bad)">Tuần ${wn.i+1}: cần đăng thêm ${rem} link</b> (${wn.done}/${wn.target}) · `:`<b style="color:var(--good)">Đủ link Tuần ${wn.i+1}</b> (${wn.done}/${wn.target}) · `):''}CV ${r.cv.done}/${r.cv.target} · Tiếp nhận ${r.kpiHired}/${r.kpiShort}</div><span class="chip ${light(r)[0]}">${light(r)[1]}</span><span class="link">Xem kế hoạch tháng ›</span></div>`}
+
+/* =====================================================================
+   11. ĐIỀU PHỐI: render, sự kiện
+   ===================================================================== */
+const TIERS=[{id:1,tab:'Tầng 1 · Lãnh đạo',small:'BODs',title:'Tổng quan tuyển dụng',sub:'Tầng 1 · BODs · Tuyển dụng có đáp ứng chiến lược nhân sự không?',ic:'▦'},
+ {id:2,tab:'Tầng 2 · Điều phối',small:'HRDM / RES / RO',title:'Hiệu suất tuyển dụng',sub:'Tầng 2 · HRDM / RES / RO · Đang tắc ở đâu và phải điều phối nguồn lực thế nào?',ic:'◫'},
+ {id:3,tab:'Tầng 3 · Hằng ngày',small:'BM / BSA / RO',title:'Công việc tuyển dụng hằng ngày',sub:'Tầng 3 · BM / BSA / RO · Hôm nay tôi cần xử lý gì?',ic:'☷'}];
+const DQ={tot:1284,noApply:231,noAccept:96,noUnit:12};
+const dqBanner=()=>`<details class="dq"><summary>⚠ Chất lượng dữ liệu: ${fmt(DQ.noApply/DQ.tot*100,0)}% hồ sơ thiếu ngày ứng tuyển — thời gian TTF/TTH có thể lệch</summary><ul><li>${DQ.noApply}/${DQ.tot} hồ sơ thiếu <b>ngày ứng tuyển</b> → loại khỏi phễu và thời gian xử lý</li><li>${DQ.noAccept} hồ sơ thiếu <b>ngày đồng ý thư mời</b> → không tính được Time to hire</li><li>${DQ.noUnit} hồ sơ chưa gắn chi nhánh → không vào số liệu chi nhánh</li></ul><div class="mini" style="margin-top:4px">Con số minh họa. Bản thật: link tới danh sách hồ sơ lỗi để chi nhánh bổ sung.</div></details>`;
+const LS='bluehire_demo_filters_v3';
+function saveS(){try{localStorage.setItem(LS,JSON.stringify({t1:{scope:S.t1.scope,scopeId:S.t1.scopeId,area:S.t1.area},t2:{region:S.t2.region,unit:S.t2.unit,pos:S.t2.pos,rec:S.t2.rec,src:S.t2.src},t3:{unit:S.t3.unit,role:S.t3.role,sub:S.t3.sub},t3k:{region:S.t3k.region,unit:S.t3k.unit,rec:S.t3k.rec,status:S.t3k.status,wide:S.t3k.wide}}))}catch(e){}}
+function loadS(){try{const j=JSON.parse(localStorage.getItem(LS)||'null');if(!j)return false;
+ const U=id=>id&&UNIT_BY_ID[id],Rg=id=>id&&REG_NAME[id];let n=0;
+ if(j.t1&&(j.t1.scope==='all'||(j.t1.scope==='region'&&Rg(j.t1.scopeId))||(j.t1.scope==='unit'&&U(j.t1.scopeId)))){Object.assign(S.t1,{scope:j.t1.scope,scopeId:j.t1.scopeId});if(j.t1.scope!=='all')n++}
+ if(j.t2){const t=j.t2;if(!t.region||Rg(t.region))S.t2.region=t.region||'';if(!t.unit||U(t.unit))S.t2.unit=t.unit||'';if(!t.pos||POS.some(p=>p.id===t.pos))S.t2.pos=t.pos||'';if(!t.rec||RECRUITERS[t.rec])S.t2.rec=t.rec||'';if(!t.src||SRC_NAME[t.src])S.t2.src=t.src||'';if(S.t2.region||S.t2.unit||S.t2.pos||S.t2.rec||S.t2.src)n++}
+ if(j.t3){if(U(j.t3.unit))S.t3.unit=j.t3.unit;if(j.t3.role==='bsa'||j.t3.role==='cvtd')S.t3.role=j.t3.role;if(j.t3.sub==='daily'||j.t3.sub==='kpi')S.t3.sub=j.t3.sub;if(S.t3.role==='bsa'&&UNIT_BY_ID[S.t3.unit].noKpi)S.t3.unit=UNITS[0].id}
+ if(j.t3k){const t=j.t3k;if(!t.region||Rg(t.region))S.t3k.region=t.region||'';if(!t.unit||U(t.unit))S.t3k.unit=t.unit||'';if(!t.rec||RECRUITERS[t.rec])S.t3k.rec=t.rec||'';if(['all','bad','ok'].includes(t.status))S.t3k.status=t.status;if(t.wide==='yes')S.t3k.wide='yes'}
+ return n>0||S.t3.role!=='bsa'||S.t3.sub!=='daily'}catch(e){return false}}
+function render(){
+ const T=TIERS[S.tier-1];
+ const kp=S.tier===3&&S.t3.sub==='kpi';$('#pageTitle').textContent=kp?'KPI BSA & chỉ tiêu link đăng tuyển':T.title;$('#pageSub').textContent=kp?'Tầng 3 · BSA chi nhánh / CVTD · Chi nhánh cần đăng bao nhiêu link, hoàn thành bao nhiêu CV trong tháng?':T.sub;
+ $('#tabs').innerHTML=TIERS.map(x=>`<button class="tab ${x.id===S.tier?'active':''}" data-action="tier" data-tier="${x.id}">${x.tab}<small>${x.small}</small></button>`).join('');
+ $('#rail').innerHTML=TIERS.map(x=>`<button class="${x.id===S.tier?'active':''}" title="${x.tab}" data-action="tier" data-tier="${x.id}">${x.ic}</button>`).join('');
+ $('#scopebar').innerHTML=[filtersT1,filtersT2,filtersT3][S.tier-1]()+`<button class="btn grow" data-action="reset">↺ Xóa lọc</button>`;
+ $('#stateSel').value=S.ui.state;
+ const st=S.ui.state;
+ if(st!=='ok'){const m={loading:`<div aria-busy="true" aria-label="Đang tải dữ liệu"><div class="grid k4" style="margin-bottom:12px">${[1,2,3,4].map(()=>'<div class="skel" style="height:96px"></div>').join('')}</div><div class="skel" style="height:220px;margin-bottom:12px"></div><div class="skel" style="height:260px"></div></div>`,
+   error:`<div class="state" role="alert"><div class="big">⚠</div><h3>Không tải được dữ liệu</h3><div>Máy chủ BlueHire không phản hồi (mã BH-503 · demo). Số liệu đang hiển thị gần nhất được giữ nguyên, chưa bị xóa.</div><div style="margin-top:12px"><button class="btn primary" data-action="retry">↻ Thử lại</button></div></div>`,
+   empty:`<div class="state"><div class="big">∅</div><h3>Chưa có dữ liệu cho phạm vi đã chọn</h3><div>Kỳ này chưa phát sinh nhu cầu hoặc bộ lọc quá hẹp. Thử chọn kỳ khác hoặc xóa bộ lọc.</div><div style="margin-top:12px"><button class="btn primary" data-action="reset">↺ Xóa bộ lọc</button></div></div>`}[st];$('#view').innerHTML=m;saveS();return}
+ $('#view').innerHTML=(S.tier<3?dqBanner():'')+[viewT1,viewT2,viewT3][S.tier-1]();
+ renderModal();saveS();
+ try{location.hash='tang'+S.tier}catch(e){}
+}
+function modalKPI(){const r=kpiRow(UNIT_BY_ID[S.modal.unit],S.t3.kym);return{title:`${r.u.name} · KPI & kế hoạch tháng ${ymLabel(r.ym).slice(1)}`,body:`<div class="hint" style="margin-bottom:8px">BSA ${r.u.bsa} · CVTD ${RECRUITERS[r.u.rec]} · ${REG_NAME[r.u.region]}</div>${planPanel(r)}<div class="charttitle" style="margin:12px 0 6px">Chỉ tiêu link đăng tuyển theo tuần</div>${weekCards(r)}<div class="charttitle" style="margin:12px 0 6px">Nhu cầu nhân sự theo nhóm vị trí</div>${posTable(r)}`}}
+function renderModal(){
+ const el=$('#modal'),m=S.modal;
+ if(!m){el.classList.remove('show');el.innerHTML='';return}
+ const d=m.type==='ttf'?modalTTF():m.type==='cph'?modalCPH():m.type==='kpi'?modalKPI():modalHard();
+ el.innerHTML=`<div class="modal"><div class="modalhead"><h3>${d.title}</h3><button class="x" data-action="close">✕</button></div><div class="modalbody">${d.body}</div></div>`;el.classList.add('show')}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+function exportCSV(){
+ const tables=[...document.querySelectorAll('#view table.exp')];if(!tables.length)return toast('Màn này chưa có bảng để xuất');
+ let out='';tables.forEach(tb=>{out+=(tb.querySelector('caption')?.textContent||'Bảng')+'\n';tb.querySelectorAll('tr').forEach(tr=>{out+=[...tr.children].map(c=>'"'+c.innerText.replace(/\s+/g,' ').trim().replace(/"/g,'""')+'"').join(',')+'\n'});out+='\n'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+out],{type:'text/csv;charset=utf-8'}));a.download=`tuyen-dung-tang${S.tier}.csv`;a.click();toast('Đã xuất CSV các bảng của màn hiện tại')}
+function setPath(path,val){const[g,k]=path.split('.');S[g][k]=val}
+function cascade(path){
+ const[g,k]=path.split('.');
+ if(g==='t3k'&&k!=='page'&&k!=='wide')S.t3k.page=0;
+ if(g==='t3'&&(k==='role'||k==='sub'))S.t3k.page=0;
+ if(g==='t1'){const t=S.t1;if(k==='scope')t.scopeId=t.scope==='region'?REGIONS[0].id:t.scope==='unit'?UNITS[0].id:'';if(k==='from'&&t.from>t.to)t.to=t.from;if(k==='to'&&t.to<t.from)t.from=t.to}
+ if(g==='t2'){const t=S.t2,rec=t.rec;
+  if(k==='unit'&&t.unit){t.region=UNIT_BY_ID[t.unit].region}
+  if(k==='region'&&t.unit&&UNIT_BY_ID[t.unit].region!==t.region)t.unit='';
+  const o=t2Opts();if(t.rec&&!o.recs.includes(t.rec))t.rec='';if(t.pos&&!o.pos.some(p=>p.id===t.pos))t.pos='';
+  if(k==='rec'&&t.rec&&t.unit&&UNIT_BY_ID[t.unit].rec!==t.rec)t.unit=''}
+ if(g==='t3'&&k==='role'&&S.t3.role==='bsa'&&UNIT_BY_ID[S.t3.unit].noKpi)S.t3.unit=UNITS[0].id;
+ if(g==='t3k'){const t=S.t3k;if(k==='unit'&&t.unit)t.region=UNIT_BY_ID[t.unit].region;if(k==='region'&&t.unit&&UNIT_BY_ID[t.unit].region!==t.region)t.unit='';const us=UNITS.filter(u=>!u.noKpi&&(!t.region||u.region===t.region)&&(!t.unit||u.id===t.unit));if(t.rec&&!us.some(u=>u.rec===t.rec))t.rec='';if(k==='rec'&&t.rec&&t.unit&&UNIT_BY_ID[t.unit].rec!==t.rec)t.unit=''}
+ if(g==='t3'&&k==='date'){S.t3.month=S.t3.date.slice(0,7)}
+ if(g==='t3'&&k==='month'){S.t3.date=S.t3.month===TODAY.slice(0,7)?TODAY:S.t3.month+'-01'}}
+document.addEventListener('change',e=>{
+ const el=e.target.closest('[data-bind]');if(!el)return;
+ let v=el.type==='checkbox'?el.checked:el.value;if(el.dataset.type==='ym'){if(!v)return;v=parseYm(v)}else if(!v&&el.type!=='select-one')return;
+ setPath(el.dataset.bind,v);cascade(el.dataset.bind);render()});
+document.addEventListener('click',e=>{
+ if(e.target.id==='modal'){S.modal=null;return renderModal()}
+ const el=e.target.closest('[data-action]');if(!el||el.tagName==='INPUT')return;const a=el.dataset.action;
+ if(a==='tier'){S.tier=+el.dataset.tier;S.modal=null;render()}
+ else if(a==='set'){const v=el.dataset.val;setPath(el.dataset.path,v);cascade(el.dataset.path);render()}
+ else if(a==='reset'){const keep=S.tier;S=DEF();S.tier=keep;try{localStorage.removeItem(LS)}catch(e){}render();toast('Đã đặt lại bộ lọc')}
+ else if(a==='export')exportCSV();
+ else if(a==='ttf'){S.modal={type:'ttf'};renderModal()}
+ else if(a==='cph'){S.modal={type:'cph',path:[]};renderModal()}
+ else if(a==='hard'){S.modal={type:'hard'};renderModal()}
+ else if(a==='kpi'){S.modal={type:'kpi',unit:el.dataset.unit};renderModal()}
+ else if(a==='close'){S.modal=null;renderModal()}
+ else if(a==='cph-drill'){S.modal.path.push({k:el.dataset.k,v:el.dataset.v});renderModal()}
+ else if(a==='cph-back'){S.modal.path=S.modal.path.slice(0,+el.dataset.i);renderModal()}
+ else if(a==='pop'){if(!e.target.closest('.pop'))el.classList.toggle('open')}
+ else if(a==='page'){S.t3k.page=+el.dataset.p;render()}
+ else if(a==='retry'){S.ui.state='ok';render()}});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.action==='task'){S.done[el.dataset.key]=el.checked;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.modal){S.modal=null;renderModal()}});
+(function init(){const h=(location.hash||'').match(/tang([123])/);const rest=loadS();if(h)S.tier=+h[1];render();if(rest)toast('Đã khôi phục bộ lọc lần dùng trước')})();
+</script></body></html>
